@@ -7,6 +7,13 @@ return [
     'description' => 'Vos offres enregistrées et l\'avancement de chaque candidature.',
     'empty' => 'Vous n\'avez encore enregistré aucune offre. Utilisez l\'étoile dans la liste pour les garder ici.',
     'browse' => 'Parcourir les offres',
+    'column' => [
+        'to_apply' => 'À postuler',
+        'applied' => 'Postulé',
+        'interview' => 'Entretien',
+        'offer' => 'Offre',
+        'discarded' => 'Écarté',
+    ],
     'status' => [
         'saved' => 'Enregistrée',
         'prepared' => 'Préparée',

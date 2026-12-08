@@ -97,3 +97,10 @@ it('includes applications in the data export', function (): void {
 
     expect($data['sections']['applications']['applications'][0]['job']['title'])->toBe('Exported role');
 });
+
+it('shows every status in exactly one of the five board columns', function (): void {
+    $columns = ApplicationStatus::columns();
+
+    expect(array_column($columns, 'key'))->toBe(['to_apply', 'applied', 'interview', 'offer', 'discarded'])
+        ->and(array_merge(...array_column($columns, 'statuses')))->toEqualCanonicalizing(array_column(ApplicationStatus::cases(), 'value'));
+});

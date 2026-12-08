@@ -7,6 +7,13 @@ return [
     'description' => 'Deine gespeicherten Stellen und der Stand jeder Bewerbung.',
     'empty' => 'Du hast noch keine Stelle gespeichert. Nutze den Stern in der Liste, um sie hier aufzubewahren.',
     'browse' => 'Stellen durchsuchen',
+    'column' => [
+        'to_apply' => 'Offen',
+        'applied' => 'Beworben',
+        'interview' => 'Interview',
+        'offer' => 'Angebot',
+        'discarded' => 'Verworfen',
+    ],
     'status' => [
         'saved' => 'Gespeichert',
         'prepared' => 'Vorbereitet',

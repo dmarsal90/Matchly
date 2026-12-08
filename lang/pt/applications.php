@@ -7,6 +7,13 @@ return [
     'description' => 'As suas ofertas guardadas e o estado de cada candidatura.',
     'empty' => 'Ainda não guardou nenhuma oferta. Use a estrela da lista para as guardar aqui.',
     'browse' => 'Ver ofertas',
+    'column' => [
+        'to_apply' => 'Por candidatar',
+        'applied' => 'Candidatado',
+        'interview' => 'Entrevista',
+        'offer' => 'Oferta',
+        'discarded' => 'Descartado',
+    ],
     'status' => [
         'saved' => 'Guardada',
         'prepared' => 'Preparada',
