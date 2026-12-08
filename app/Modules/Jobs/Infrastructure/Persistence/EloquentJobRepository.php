@@ -9,6 +9,7 @@ use App\Modules\Jobs\Domain\Data\JobData;
 use App\Modules\Jobs\Domain\Data\UpsertResult;
 use App\Modules\Jobs\Domain\Enums\CloseReason;
 use App\Modules\Jobs\Domain\Enums\JobStatus;
+use App\Modules\Jobs\Domain\Enums\WorkMode;
 use App\Modules\Jobs\Domain\Services\CanonicalUrl;
 use App\Modules\Jobs\Domain\Services\JobFingerprint;
 use App\Modules\Jobs\Infrastructure\Models\JobListing;
@@ -55,6 +56,7 @@ final readonly class EloquentJobRepository implements JobRepository
                 if ($record === null) {
                     $record = $this->create($sourceId, $job, $seenAt);
                     $existing[$job->externalId] = $record;
+                    $this->saveApplyOptions($record, $job);
 
                     if ($record->duplicate_of_id !== null) {
                         $duplicates++;
@@ -85,6 +87,7 @@ final readonly class EloquentJobRepository implements JobRepository
                 }
 
                 $record->save();
+                $this->saveApplyOptions($record, $job);
 
                 if ($contentChanged || $wasClosed) {
                     $changed[] = $record->id;
@@ -134,9 +137,17 @@ final readonly class EloquentJobRepository implements JobRepository
         return $record;
     }
 
+    private function saveApplyOptions(JobListing $record, JobData $job): void
+    {
+        if ($job->applyOptions !== []) {
+            $record->applyOptions()->delete();
+            $record->applyOptions()->createMany($job->applyOptions);
+        }
+    }
+
     /**
      * The same posting already published by another source (same canonical
-     * apply URL, or same normalized title + company). The first one seen wins.
+     * apply URL, or same normalized title + company + city). The first one seen wins.
      */
     private function findOriginal(int $sourceId, string $canonicalUrl, string $fingerprint): ?int
     {
@@ -165,7 +176,9 @@ final readonly class EloquentJobRepository implements JobRepository
             'apply_url' => $job->applyUrl,
             'source_url' => $job->sourceUrl,
             'canonical_url' => CanonicalUrl::from($job->applyUrl),
-            'fingerprint' => JobFingerprint::make($job->title, $job->company),
+            'fingerprint' => JobFingerprint::make($job->title, $job->company, $job->workMode === WorkMode::Remote ? null : $job->city),
+            'city' => $job->city,
+            'country_code' => $job->countryCode,
             'content_hash' => $job->contentHash(),
             'category' => $job->category,
             'role' => $job->role,

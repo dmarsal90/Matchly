@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Providers\Infrastructure\Console;
 
 use App\Modules\Providers\Application\Actions\IngestProvider;
+use App\Modules\Providers\Application\MonthlyQuota;
 use App\Modules\Providers\Application\ProviderRegistry;
 use App\Modules\Providers\Domain\Contracts\IngestionLog;
 use App\Modules\Providers\Infrastructure\Queue\IngestProviderJob;
@@ -21,7 +22,7 @@ use Throwable;
 #[Description('Fetch job sources (queued, one job per source)')]
 final class IngestJobsCommand extends Command
 {
-    public function handle(ProviderRegistry $registry, IngestionLog $log, IngestProvider $ingest): int
+    public function handle(ProviderRegistry $registry, IngestionLog $log, IngestProvider $ingest, MonthlyQuota $quota): int
     {
         /** @var list<string> $requested */
         $requested = (array) $this->argument('sources');
@@ -38,6 +39,12 @@ final class IngestJobsCommand extends Command
         foreach ($sources as $source) {
             if (! $log->isEnabled($source)) {
                 $this->components->twoColumnDetail($source, '<fg=yellow>disabled by an admin</>');
+
+                continue;
+            }
+
+            if ($quota->exhausted($source)) {
+                $this->components->twoColumnDetail($source, '<fg=yellow>free plan used up, skipped</>');
 
                 continue;
             }

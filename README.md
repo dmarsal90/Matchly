@@ -193,6 +193,24 @@ php artisan jobs:ingest remotive --sync -v # una fuente, ahora, con motivos de d
 php artisan jobs:sources                   # estado de cada fuente
 ```
 
+### Cómo obtener cada clave
+
+Todas van en `.env` y todas tienen plan gratuito. **No añadas ninguna tarjeta**: sin tarjeta no pueden cobrarte. Una fuente sin clave queda desactivada.
+
+| Variable | Dónde se consigue |
+|---|---|
+| `ADZUNA_APP_ID`, `ADZUNA_APP_KEY` | <https://developer.adzuna.com> (registro; el panel muestra ambos) |
+| `JOOBLE_API_KEY` | <https://jooble.org/api/about> (formulario; la clave llega por correo) |
+| `REED_API_KEY` | <https://www.reed.co.uk/developers> |
+| `USAJOBS_API_KEY`, `USAJOBS_EMAIL` | <https://developer.usajobs.gov/apirequest> |
+| `FRANCETRAVAIL_CLIENT_ID`, `FRANCETRAVAIL_CLIENT_SECRET` | <https://francetravail.io> (API «Offres d'emploi») |
+| `THEMUSE_API_KEY` (opcional) | <https://www.themuse.com/developers/api/v2> |
+| `JSEARCH_API_KEY` | <https://app.openwebninja.com> (suscribe el plan Free de JSearch; la misma clave sirve para Google Jobs, LinkedIn y Bing Jobs, suscribiendo el plan Free de cada una) |
+| `SERPAPI_API_KEY` | <https://serpapi.com/manage-api-key> (solo con `GOOGLE_FOR_JOBS_DRIVER=serpapi`) |
+| `ANTHROPIC_API_KEY` | <https://console.anthropic.com> (de pago; hay alternativas gratuitas en `.env.example`) |
+
+Las cuatro fuentes de búsqueda (JSearch/SerpApi, Google Jobs, LinkedIn, Bing) hacen una consulta al día, guardan la respuesta 6 horas y tienen topes diarios y mensuales dentro del plan gratuito. Al agotarlos se omiten y el resto de fuentes sigue.
+
 Cómo añadir una fuente: [docs/adding-a-job-provider.md](docs/adding-a-job-provider.md).
 
 ## Funciones en detalle

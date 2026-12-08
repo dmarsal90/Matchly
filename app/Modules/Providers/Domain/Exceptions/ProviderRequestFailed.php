@@ -13,6 +13,9 @@ final class ProviderRequestFailed extends RuntimeException
     {
         $suffix = $status !== null ? "HTTP {$status}" : ($previous?->getMessage() ?? 'unknown error');
 
+        // cURL errors quote the full URL, and some APIs take the key in the query string.
+        $suffix = (string) preg_replace('/\b(api_key|app_key|app_id)=[^&\s]+/i', '$1=***', $suffix);
+
         return new self("[{$provider}] request to {$url} failed: {$suffix}", $status ?? 0, $previous);
     }
 }

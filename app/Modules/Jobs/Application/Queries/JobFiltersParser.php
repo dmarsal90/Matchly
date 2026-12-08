@@ -30,7 +30,7 @@ final class JobFiltersParser
     /** Query keys that describe a search (paging and view state left out). */
     public const array SEARCH_KEYS = [
         'q', 'work_mode', 'scope', 'type', 'role', 'category', 'seniority', 'source', 'tag',
-        'posted', 'from', 'to', 'salary_min', 'currency', 'min_score',
+        'posted', 'from', 'to', 'salary_min', 'currency', 'min_score', 'country', 'city',
     ];
 
     /**
@@ -69,6 +69,8 @@ final class JobFiltersParser
             recommended: $recommended,
             minScore: $minScore !== null && $minScore > 0 ? $minScore : null,
             showIneligible: $recommended && $string('ineligible') === '1',
+            country: preg_match('/^[A-Za-z]{2}$/', $string('country')) === 1 ? strtoupper($string('country')) : null,
+            city: $string('city') !== '' ? mb_substr($string('city'), 0, 80) : null,
         );
     }
 

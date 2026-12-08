@@ -145,6 +145,14 @@ export type JobFilters = {
     tab: 'recommended' | null;
     min_score: number | null;
     ineligible: boolean;
+    country: string | null;
+    city: string | null;
+};
+
+export type ApplyOption = {
+    publisher: string;
+    url: string;
+    is_direct: boolean;
 };
 
 export type IneligibleSummary = {
@@ -177,4 +185,5 @@ export type JobOptions = {
     currencies: string[];
     source: { key: string; name: string }[];
     tag: string[];
+    places: { city: string; country: string | null }[];
 };

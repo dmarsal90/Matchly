@@ -12,6 +12,7 @@ use App\Modules\Applications\Infrastructure\Models\CompanyNote;
 use App\Modules\Identity\Domain\Enums\ConsentPurpose;
 use App\Modules\Identity\Infrastructure\Models\User;
 use App\Modules\Jobs\Application\Actions\RecordJobView;
+use App\Modules\Jobs\Application\Queries\ApplyOptions;
 use App\Modules\Jobs\Application\Queries\JobFilters;
 use App\Modules\Jobs\Application\Queries\JobSearchQuery;
 use App\Modules\Jobs\Application\Queries\SalaryBenchmark;
@@ -82,7 +83,7 @@ final class JobController
         ]);
     }
 
-    public function show(Request $request, JobListing $job, RecordJobView $recordView, ViewerJobState $viewerState, JobMatchDetails $fit, SalaryBenchmark $benchmark, AiGateway $ai, #[CurrentUser] ?User $user): Response|RedirectResponse
+    public function show(Request $request, JobListing $job, RecordJobView $recordView, ViewerJobState $viewerState, JobMatchDetails $fit, SalaryBenchmark $benchmark, AiGateway $ai, ApplyOptions $applyOptions, #[CurrentUser] ?User $user): Response|RedirectResponse
     {
         if ($job->duplicate_of_id !== null) {
             return to_route('jobs.show', ['job' => $job->duplicate_of_id], 301);
@@ -103,6 +104,7 @@ final class JobController
         return Inertia::render('jobs/Show', [
             'job' => (new JobListingResource($job))->withViewerState($tracked, $viewed, $matches)->withDescription()->resolve($request),
             'isOpen' => $job->status === JobStatus::Open,
+            'applyOptions' => $applyOptions->for($job),
             'salaryBenchmark' => $benchmark->for($job),
             'followedCompanyId' => $user === null ? null : FollowedCompany::query()->where('user_id', $user->id)->where('company_key', CompanyKey::from($job->company))->value('id'),
             'requirements' => $details['requirements'],
@@ -164,6 +166,8 @@ final class JobController
             'tab' => $filters->recommended ? 'recommended' : null,
             'min_score' => $filters->minScore,
             'ineligible' => $filters->showIneligible,
+            'country' => $filters->country,
+            'city' => $filters->city,
         ];
     }
 
@@ -189,6 +193,7 @@ final class JobController
             'currencies' => ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'CHF', 'BRL', 'INR', 'PLN'],
             'source' => Source::query()->where('enabled', true)->orderBy('name')->get(['key', 'name'])->toArray(),
             'tag' => $search->popularTags(),
+            'places' => $search->places(),
         ];
     }
 }

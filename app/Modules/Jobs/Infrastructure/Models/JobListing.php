@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
 /**
@@ -37,6 +38,8 @@ use Illuminate\Support\Str;
  * @property string|null $source_url
  * @property string $canonical_url
  * @property string $fingerprint
+ * @property string|null $city
+ * @property string|null $country_code
  * @property string $content_hash
  * @property JobCategory|null $category
  * @property JobRole|null $role
@@ -154,5 +157,17 @@ final class JobListing extends Model
             'closed_at' => 'immutable_datetime',
             'link_checked_at' => 'immutable_datetime',
         ];
+    }
+
+    /** @return HasMany<JobApplyOption, $this> */
+    public function applyOptions(): HasMany
+    {
+        return $this->hasMany(JobApplyOption::class);
+    }
+
+    /** @return HasMany<self, $this> the same posting published by other sources */
+    public function duplicates(): HasMany
+    {
+        return $this->hasMany(self::class, 'duplicate_of_id');
     }
 }

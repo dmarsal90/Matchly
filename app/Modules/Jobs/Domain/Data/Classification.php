@@ -22,5 +22,7 @@ final readonly class Classification
         public ?JobCategory $category,
         public ?JobRole $role,
         public ?Seniority $seniority,
+        public ?string $city = null,
+        public ?string $countryCode = null,
     ) {}
 }

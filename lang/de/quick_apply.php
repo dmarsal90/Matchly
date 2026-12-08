@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'button' => 'Schnellbewerbung',
+    'button' => 'Lebenslauf für diese Stelle erstellen',
     'button_hint' => 'Bereitet ein Anschreiben, einen angepassten Lebenslauf und Kontaktdaten vor. Du prüfst und sendest ab.',
     'sign_in' => 'Melde dich an, um eine Bewerbung vorzubereiten',
     'dialog' => [

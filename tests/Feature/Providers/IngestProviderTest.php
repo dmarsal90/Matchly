@@ -219,7 +219,8 @@ it('sanitizes descriptions before storing them', function (): void {
         ->toContain('rel="nofollow noreferrer noopener"');
 });
 
-it('skips postings outside the freshness window, on-site ones and broken URLs', function (): void {
+it('skips postings outside the freshness window, unaccepted work modes and broken URLs', function (): void {
+    config(['jobs.accepted_work_modes' => ['remote', 'hybrid']]);
     fakeRemotive([
         remotiveJob(['id' => 1, 'publication_date' => '2026-08-01T00:00:00']),
         remotiveJob(['id' => 2, 'url' => 'not-a-url']),

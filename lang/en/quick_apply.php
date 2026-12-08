@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'button' => 'Quick apply',
+    'button' => 'Tailor my CV for this job',
     'button_hint' => 'Prepares a cover letter, tailored CV and contact details. You review and send.',
     'sign_in' => 'Sign in to prepare an application',
     'dialog' => [

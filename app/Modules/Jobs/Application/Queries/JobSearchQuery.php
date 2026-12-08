@@ -6,6 +6,7 @@ namespace App\Modules\Jobs\Application\Queries;
 
 use App\Modules\Jobs\Domain\Enums\JobGroup;
 use App\Modules\Jobs\Domain\Enums\JobSort;
+use App\Modules\Jobs\Domain\Enums\WorkMode;
 use App\Modules\Jobs\Infrastructure\Models\JobListing;
 use App\Modules\Jobs\Infrastructure\Search\JobTextSearch;
 use App\Modules\Providers\Infrastructure\Models\Source;
@@ -172,6 +173,26 @@ final readonly class JobSearchQuery
     }
 
     /**
+     * Cities that have jobs right now, for the location autocomplete.
+     *
+     * @return list<array{city: string, country: ?string}>
+     */
+    public function places(): array
+    {
+        /** @var list<array{city: string, country: ?string}> */
+        return $this->cache->remember('jobs:places', 600, fn (): array => JobListing::query()->visible()->toBase()
+            ->whereNotNull('city')
+            ->select('city', 'country_code')
+            ->groupBy('city', 'country_code')
+            ->orderByRaw('COUNT(*) DESC')
+            // shortcut: the 1000 busiest cities; query as the person types if that is not enough.
+            ->limit(1000)
+            ->get()
+            ->map(fn (object $row): array => ['city' => (string) $row->city, 'country' => $row->country_code])
+            ->all());
+    }
+
+    /**
      * @return Builder<JobListing>
      */
     private function filtered(JobFilters $filters): Builder
@@ -183,6 +204,19 @@ final readonly class JobSearchQuery
         }
 
         $this->whereIn($query, 'work_mode', $filters->workModes);
+
+        // Remote-first: on-site jobs show up only when the search points to a place or asks for them.
+        if ($filters->workModes === [] && $filters->country === null && $filters->city === null) {
+            $query->where('work_mode', '!=', WorkMode::Onsite);
+        }
+
+        if ($filters->country !== null) {
+            $query->where('country_code', $filters->country);
+        }
+
+        if ($filters->city !== null) {
+            $query->whereRaw('LOWER(city) = ?', [mb_strtolower($filters->city)]);
+        }
         $this->whereIn($query, 'remote_scope', $filters->remoteScopes);
         $this->whereIn($query, 'employment_type', $filters->employmentTypes);
         $this->whereIn($query, 'role', $filters->roles);

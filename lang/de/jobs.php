@@ -10,6 +10,9 @@ return [
     'results' => '{0} Keine Stellen|{1} :count Stelle|[2,*] :count Stellen',
     'showing' => ':from–:to von :total werden angezeigt',
     'filters' => [
+        'country' => 'Land',
+        'any_country' => 'Alle Länder',
+        'city' => 'Stadt',
         'title' => 'Filter',
         'open' => 'Filter',
         'clear' => 'Filter zurücksetzen',
@@ -216,6 +219,8 @@ return [
         'page' => 'Seite :page',
     ],
     'show' => [
+        'apply_on' => 'Bewerben bei',
+        'direct' => 'direkt',
         'ghost' => [
             'title' => 'Diese Anzeige ist möglicherweise veraltet',
             'old' => 'Sie ist schon lange online.',

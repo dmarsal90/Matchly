@@ -10,6 +10,9 @@ return [
     'results' => '{0} No jobs|{1} :count job|[2,*] :count jobs',
     'showing' => 'Showing :from–:to of :total',
     'filters' => [
+        'country' => 'Country',
+        'any_country' => 'Any country',
+        'city' => 'City',
         'title' => 'Filters',
         'open' => 'Filters',
         'clear' => 'Clear filters',
@@ -216,6 +219,8 @@ return [
         'page' => 'Page :page',
     ],
     'show' => [
+        'apply_on' => 'Apply on',
+        'direct' => 'direct',
         'ghost' => [
             'title' => 'This posting may be stale',
             'old' => 'It has been up a long time.',
