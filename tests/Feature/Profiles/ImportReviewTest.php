@@ -30,6 +30,8 @@ function pendingLinkedInImport(User $user): ProfileImport
 }
 
 it('saves only what the user kept', function (): void {
+    // Years of experience in an open position grow with the calendar.
+    $this->travelTo('2026-10-14 12:00:00');
     Event::fake([ProfileChanged::class]);
     $user = User::factory()->create();
     $import = pendingLinkedInImport($user);
