@@ -43,6 +43,8 @@ export type PackageWarning = { key: string; params: Record<string, string> };
 
 export type AtsReport = {
     score: number;
+    /** The score of the CV as it was before tailoring it for this job. */
+    before: number | null;
     checks: {
         key: string;
         points: number;

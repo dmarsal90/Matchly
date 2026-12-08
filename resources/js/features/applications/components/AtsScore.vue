@@ -25,6 +25,15 @@ const fix = (check: AtsReport['checks'][number]): string =>
                 }}
             </p>
         </div>
+        <p v-if="ats.before !== null" class="text-muted-foreground">
+            {{
+                trans('quick_apply.ats.change', {
+                    before: String(ats.before),
+                    after: String(ats.score),
+                })
+            }}
+            {{ trans('quick_apply.ats.honest') }}
+        </p>
         <ul class="space-y-1.5">
             <li
                 v-for="check in ats.checks"

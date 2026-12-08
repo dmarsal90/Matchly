@@ -85,6 +85,8 @@ return [
     'download_resume' => 'Lebenslauf herunterladen (PDF)',
     'download_requires_approval' => 'Gib die Bewerbung frei, um den Lebenslauf herunterzuladen.',
     'ats' => [
+        'change' => 'Vor der Anpassung: :before. Danach: :after.',
+        'honest' => 'Die Anpassung ordnet und formuliert um, was du schon hast; sie erfindet nie Erfahrung.',
         'title' => 'ATS-Kompatibilität',
         'score' => ':score von 100',
         'ok' => 'In Ordnung',

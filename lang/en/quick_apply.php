@@ -85,6 +85,8 @@ return [
     'download_resume' => 'Download CV (PDF)',
     'download_requires_approval' => 'Approve the application to download the CV.',
     'ats' => [
+        'change' => 'Before tailoring: :before. After: :after.',
+        'honest' => 'Tailoring reorders and rewords what you already have; it never adds experience.',
         'title' => 'ATS compatibility',
         'score' => ':score out of 100',
         'ok' => 'Good',
