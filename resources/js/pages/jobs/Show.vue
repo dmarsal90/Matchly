@@ -8,6 +8,7 @@ import type {
     QuickApplyOptions,
 } from '@/features/applications/types';
 import ApplyButton from '@/features/jobs/components/ApplyButton.vue';
+import ApplyOptions from '@/features/jobs/components/ApplyOptions.vue';
 import JobRequirementsPanel from '@/features/jobs/components/JobRequirementsPanel.vue';
 import MatchBreakdown from '@/features/jobs/components/MatchBreakdown.vue';
 import SalaryBenchmark, {
@@ -16,7 +17,12 @@ import SalaryBenchmark, {
 import SalaryLabel from '@/features/jobs/components/SalaryLabel.vue';
 import SaveJobButton from '@/features/jobs/components/SaveJobButton.vue';
 import { relativeTime } from '@/features/jobs/lib/format';
-import type { Job, JobMatch, JobRequirements } from '@/features/jobs/types';
+import type {
+    ApplyOption,
+    Job,
+    JobMatch,
+    JobRequirements,
+} from '@/features/jobs/types';
 import { index } from '@/routes/jobs';
 import { destroy as unfollow, store as follow } from '@/routes/radar';
 import { jobPostingJsonLd } from '@/features/jobs/lib/jobPosting';
@@ -34,6 +40,7 @@ const props = defineProps<{
     followedCompanyId: number | null;
     quickApply: QuickApplyOptions | null;
     companyNotes: CompanyNoteEntry[];
+    applyOptions: ApplyOption[];
     ghost: { level: string; signals: string[] } | null;
 }>();
 
@@ -188,6 +195,11 @@ const jsonLd = computed(() =>
                 />
             </div>
         </header>
+
+        <ApplyOptions
+            v-if="isOpen && applyOptions.length > 1"
+            :options="applyOptions"
+        />
 
         <section class="rounded-xl border p-4">
             <h2 class="sr-only">{{ trans('jobs.show.details') }}</h2>

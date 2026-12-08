@@ -53,6 +53,8 @@ final readonly class JobFilters
         public bool $recommended = false,
         public ?int $minScore = null,
         public bool $showIneligible = false,
+        public ?string $country = null,
+        public ?string $city = null,
     ) {}
 
     /** Whether scores of the viewer take part in filtering or ordering. */

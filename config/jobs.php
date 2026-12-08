@@ -47,6 +47,8 @@ use App\Modules\Providers\Infrastructure\Sources\RemoteOk\RemoteOkNormalizer;
 use App\Modules\Providers\Infrastructure\Sources\RemoteOk\RemoteOkProvider;
 use App\Modules\Providers\Infrastructure\Sources\Remotive\RemotiveNormalizer;
 use App\Modules\Providers\Infrastructure\Sources\Remotive\RemotiveProvider;
+use App\Modules\Providers\Infrastructure\Sources\SerpApi\SerpApiNormalizer;
+use App\Modules\Providers\Infrastructure\Sources\SerpApi\SerpApiProvider;
 use App\Modules\Providers\Infrastructure\Sources\TheMuse\TheMuseNormalizer;
 use App\Modules\Providers\Infrastructure\Sources\TheMuse\TheMuseProvider;
 use App\Modules\Providers\Infrastructure\Sources\UsaJobs\UsaJobsNormalizer;
@@ -55,6 +57,8 @@ use App\Modules\Providers\Infrastructure\Sources\WeWorkRemotely\WeWorkRemotelyNo
 use App\Modules\Providers\Infrastructure\Sources\WeWorkRemotely\WeWorkRemotelyProvider;
 use App\Modules\Providers\Infrastructure\Sources\WorkingNomads\WorkingNomadsNormalizer;
 use App\Modules\Providers\Infrastructure\Sources\WorkingNomads\WorkingNomadsProvider;
+
+$serpApi = env('GOOGLE_FOR_JOBS_DRIVER') === 'serpapi';
 
 return [
 
@@ -77,12 +81,12 @@ return [
     | Accepted work modes
     |--------------------------------------------------------------------------
     |
-    | The platform is about remote work: on-site postings from mixed sources
-    | (ATS boards, Adzuna, Arbeitnow) are dropped at ingestion.
+    | On-site postings are stored, but the listing and alerts leave them out
+    | unless the search asks for on-site work or names a country or city.
     |
     */
 
-    'accepted_work_modes' => [WorkMode::Remote->value, WorkMode::Hybrid->value],
+    'accepted_work_modes' => [WorkMode::Remote->value, WorkMode::Hybrid->value, WorkMode::Onsite->value],
 
     /*
     |--------------------------------------------------------------------------
@@ -330,20 +334,25 @@ return [
         ],
 
         'jsearch' => [
-            // Google Jobs aggregator (LinkedIn, Indeed, Glassdoor...). Key at https://app.openwebninja.com.
-            // The free plan allows 200 requests a month, so one ingestion run = one request.
-            'enabled' => (bool) env('JOBS_JSEARCH_ENABLED', env('JSEARCH_API_KEY') !== null && env('JSEARCH_API_KEY') !== ''),
-            'provider' => JSearchProvider::class,
-            'normalizer' => JSearchNormalizer::class,
+            // Google for Jobs. Driver "jsearch" (key at https://app.openwebninja.com, free plan 200 requests a
+            // month) or "serpapi" (key at https://serpapi.com/manage-api-key, free plan 250). Never add a card:
+            // the caps below keep each one inside its free plan.
+            'enabled' => (bool) env('JOBS_JSEARCH_ENABLED', ! empty(env($serpApi ? 'SERPAPI_API_KEY' : 'JSEARCH_API_KEY'))),
+            'provider' => $serpApi ? SerpApiProvider::class : JSearchProvider::class,
+            'normalizer' => $serpApi ? SerpApiNormalizer::class : JSearchNormalizer::class,
             'interval' => 1440,
-            'monthly_limit' => 200,
+            'monthly_limit' => $serpApi ? 250 : 200,
+            'daily_limit' => $serpApi ? 8 : 6,
+            'search_sample' => true,
             'quota_resets_on' => env('JSEARCH_QUOTA_RESETS_ON'),
             'quota_days' => 30,
             'rate_limit' => 10,
-            'cache_ttl' => 3600,
+            'cache_ttl' => 21600,
             'options' => [
-                'api_key' => env('JSEARCH_API_KEY'),
+                'api_key' => env($serpApi ? 'SERPAPI_API_KEY' : 'JSEARCH_API_KEY'),
                 'query' => env('JSEARCH_QUERY', 'remote developer'),
+                'location' => env('JSEARCH_LOCATION'),
+                'country' => env('JSEARCH_COUNTRY'),
                 'num_pages' => 1,
             ],
         ],
@@ -356,10 +365,12 @@ return [
             'normalizer' => JSearchNormalizer::class,
             'interval' => 1440,
             'monthly_limit' => 100,
+            'daily_limit' => 3,
+            'search_sample' => true,
             'quota_resets_on' => env('GOOGLEJOBS_QUOTA_RESETS_ON'),
             'quota_days' => 31,
             'rate_limit' => 10,
-            'cache_ttl' => 3600,
+            'cache_ttl' => 21600,
             'options' => [
                 'api_key' => env('GOOGLEJOBS_API_KEY', env('JSEARCH_API_KEY')),
                 'query' => env('GOOGLEJOBS_QUERY', 'remote developer'),
@@ -374,10 +385,12 @@ return [
             'normalizer' => JSearchNormalizer::class,
             'interval' => 1440,
             'monthly_limit' => 200,
+            'daily_limit' => 6,
+            'search_sample' => true,
             'quota_resets_on' => env('LINKEDIN_QUOTA_RESETS_ON'),
             'quota_days' => 30,
             'rate_limit' => 10,
-            'cache_ttl' => 3600,
+            'cache_ttl' => 21600,
             'options' => [
                 'api_key' => env('LINKEDIN_API_KEY', env('JSEARCH_API_KEY')),
                 'query' => env('LINKEDIN_QUERY', 'remote developer'),
@@ -392,10 +405,12 @@ return [
             'normalizer' => JSearchNormalizer::class,
             'interval' => 1440,
             'monthly_limit' => 200,
+            'daily_limit' => 6,
+            'search_sample' => true,
             'quota_resets_on' => env('BINGJOBS_QUOTA_RESETS_ON'),
             'quota_days' => 30,
             'rate_limit' => 5,
-            'cache_ttl' => 3600,
+            'cache_ttl' => 21600,
             'options' => [
                 'api_key' => env('BINGJOBS_API_KEY', env('JSEARCH_API_KEY')),
                 'query' => env('BINGJOBS_QUERY', 'remote developer'),

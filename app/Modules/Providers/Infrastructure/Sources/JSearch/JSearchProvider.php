@@ -13,7 +13,7 @@ use Illuminate\Contracts\Config\Repository as Config;
 use RuntimeException;
 
 /**
- * One global keyword search per run: the free plan is only 200 requests a month.
+ * One search (query, location, country) per run: the free plan is only 200 requests a month.
  */
 class JSearchProvider implements JobProvider
 {
@@ -56,11 +56,15 @@ class JSearchProvider implements JobProvider
             throw new RuntimeException("{$this->key()} is enabled but its API key is not set.");
         }
 
-        $response = Payload::of($this->client->getJson($this->key(), $this->url(), [
-            'query' => (string) ($options['query'] ?? 'remote developer'),
+        $query = (string) ($options['query'] ?? 'remote developer');
+        $location = (string) ($options['location'] ?? '');
+
+        $response = Payload::of($this->client->getJson($this->key(), $this->url(), array_filter([
+            'query' => $location === '' ? $query : "{$query} in {$location}",
+            'country' => strtolower((string) ($options['country'] ?? '')),
             'num_pages' => (int) ($options['num_pages'] ?? 1),
-            'work_from_home' => 'true',
-        ], ['X-API-Key' => (string) $options['api_key']]));
+            'work_from_home' => $location === '' ? 'true' : '',
+        ]), ['X-API-Key' => (string) $options['api_key']]));
 
         foreach ($response->array($this->jobsPath()) as $job) {
             if (is_array($job) && isset($job['job_id'])) {

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'button' => 'Candidatura rápida',
+    'button' => 'Gerar CV para esta oferta',
     'button_hint' => 'Prepara carta, CV adaptado e dados de contacto. Revê e envia.',
     'sign_in' => 'Inicie sessão para preparar uma candidatura',
     'dialog' => [

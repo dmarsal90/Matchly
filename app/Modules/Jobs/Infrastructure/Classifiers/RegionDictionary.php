@@ -141,6 +141,24 @@ final class RegionDictionary
     /**
      * Resolves one explicit value from a source (country name, ISO code or region label).
      */
+    /** The whole value names a country or a multi-country region, so it is not a city. */
+    public function isCountryOrRegion(string $value): bool
+    {
+        $lower = mb_strtolower(trim($value));
+
+        if (isset($this->names()[$lower])) {
+            return true;
+        }
+
+        foreach (array_keys(self::REGION_PATTERNS) as $pattern) {
+            if (preg_match($pattern, $lower) === 1) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function resolve(string $value): ?string
     {
         $trimmed = trim($value);

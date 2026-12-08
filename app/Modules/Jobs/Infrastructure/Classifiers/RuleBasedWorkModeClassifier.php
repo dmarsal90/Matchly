@@ -41,7 +41,11 @@ final readonly class RuleBasedWorkModeClassifier implements WorkModeClassifier
 
         $role = $this->taxonomy->role($draft->title);
 
+        [$city, $countryCode] = $this->place($draft);
+
         return new Classification(
+            city: $city,
+            countryCode: $countryCode,
             workMode: $workMode,
             remoteScope: $workMode === WorkMode::Onsite ? null : ($draft->remoteScope ?? $this->scope($locationText, $allowedRegions)),
             allowedRegions: $this->regions->isWorldwide($locationText) && $explicit === [] ? [] : $allowedRegions,
@@ -49,6 +53,32 @@ final readonly class RuleBasedWorkModeClassifier implements WorkModeClassifier
             role: $role,
             seniority: $this->taxonomy->seniority($draft->title),
         );
+    }
+
+    /**
+     * "Madrid, Community of Madrid, Spain" is Madrid, ES. Free text that only names a
+     * country, a region or the work mode has no city.
+     *
+     * @return array{?string, ?string} city and ISO country code
+     */
+    private function place(JobDraft $draft): array
+    {
+        $segments = array_values(array_filter(array_map(trim(...), preg_split('/[,;|\/]|\s[-–]\s|\(|\)/u', $draft->locationText ?? '') ?: [])));
+        $city = $draft->city ?? $segments[0] ?? null;
+        $lower = mb_strtolower((string) $city);
+
+        if ($city !== null && (mb_strlen($city) < 3 || mb_strlen($city) > 80
+            || preg_match(self::REMOTE, $lower) === 1 || preg_match(self::HYBRID, $lower) === 1 || preg_match(self::ONSITE, $lower) === 1
+            || $this->regions->isWorldwide($city) || $this->regions->isCountryOrRegion($city))) {
+            $city = null;
+        }
+
+        $codes = $draft->countryCode !== null
+            ? [$this->regions->resolve($draft->countryCode)]
+            : $this->regions->extract($draft->locationText);
+        $countries = array_values(array_filter($codes, fn (?string $code): bool => $code !== null && Region::tryFrom($code) === null));
+
+        return [$city, $countries[0] ?? null];
     }
 
     private function workMode(string $text, bool $remoteByDefault): WorkMode

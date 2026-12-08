@@ -4,6 +4,8 @@ import { toQuery } from './useJobFilters';
 
 const empty: JobFilters = {
     q: null,
+    country: null,
+    city: null,
     work_mode: [],
     scope: [],
     type: [],

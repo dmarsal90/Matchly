@@ -11,6 +11,7 @@ use App\Modules\Jobs\Domain\Data\JobData;
 use App\Modules\Jobs\Domain\Data\JobDraft;
 use App\Modules\Jobs\Domain\Data\UpsertResult;
 use App\Modules\Jobs\Domain\Enums\CloseReason;
+use App\Modules\Jobs\Domain\Services\PostingText;
 use App\Modules\Jobs\Domain\Services\SuspicionDetector;
 use App\Modules\Providers\Application\ProviderRegistry;
 use App\Modules\Providers\Domain\Contracts\IngestionLog;
@@ -109,7 +110,8 @@ final readonly class IngestProvider
 
             // Only a complete, non-empty fetch proves a posting is gone; a partial
             // one may just have failed to reach the company that lists it.
-            $closed = $failures === [] && $fetched > 0
+            // A search source returns a sample, so a missing posting proves nothing: those expire by age.
+            $closed = $failures === [] && $fetched > 0 && ! $this->config->get("jobs.providers.{$key}.search_sample")
                 ? $this->jobs->closeNotSeenSince($key, $startedAt, CloseReason::RemovedFromSource)
                 : 0;
 
@@ -164,12 +166,19 @@ final readonly class IngestProvider
             return self::SKIP_INCOMPLETE;
         }
 
+        $title = PostingText::title($draft->title);
+        $draft = $draft->with([
+            'title' => $title['title'],
+            'salaryText' => $draft->salaryText ?? ($draft->salary === null ? $title['salary'] : null),
+            'applyOptions' => array_values(array_filter($draft->applyOptions, fn (array $option): bool => $this->isUsableUrl($option['url']))),
+        ]);
+
         $problem = $this->problem($draft, $cutoff);
         if ($problem !== null) {
             return $problem;
         }
 
-        $draft = $draft->withDescription($this->sanitizer->sanitize($draft->description));
+        $draft = $draft->withDescription($this->sanitizer->sanitize(PostingText::description($draft->description)));
         $classification = $this->classifier->classify($draft);
 
         if (! in_array($classification->workMode->value, $acceptedModes, true)) {
@@ -185,15 +194,20 @@ final readonly class IngestProvider
     {
         return match (true) {
             trim($draft->title) === '', trim($draft->company) === '' => self::SKIP_INCOMPLETE,
-            filter_var($draft->applyUrl, FILTER_VALIDATE_URL) === false,
-            preg_match('#^https?://#i', $draft->applyUrl) !== 1,
-            mb_strlen($draft->applyUrl) > self::MAX_URL_LENGTH,
-            // Feeds are untrusted: never store links to internal hosts (SSRF via the link checker, phishing).
-            ! $this->urlGuard->looksPublic($draft->applyUrl),
+            ! $this->isUsableUrl($draft->applyUrl),
             $draft->sourceUrl !== null && mb_strlen($draft->sourceUrl) > self::MAX_URL_LENGTH => self::SKIP_INVALID_URL,
             // Too old for the freshness window: never stored.
             $draft->postedAt !== null && $draft->postedAt < $cutoff => self::SKIP_STALE,
             default => null,
         };
+    }
+
+    /** Feeds are untrusted: never store links to internal hosts (SSRF via the link checker, phishing). */
+    private function isUsableUrl(string $url): bool
+    {
+        return filter_var($url, FILTER_VALIDATE_URL) !== false
+            && preg_match('#^https?://#i', $url) === 1
+            && mb_strlen($url) <= self::MAX_URL_LENGTH
+            && $this->urlGuard->looksPublic($url);
     }
 }

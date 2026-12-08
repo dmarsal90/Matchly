@@ -10,7 +10,8 @@ use Illuminate\Contracts\Config\Repository as Config;
 
 /**
  * Counts requests per quota window for sources whose plan caps them
- * (config jobs.providers.<key>.monthly_limit). No limit configured = unlimited.
+ * (config jobs.providers.<key>.monthly_limit and daily_limit). No limit configured
+ * = unlimited. The daily cap also bounds the damage if the cache loses the counters.
  * The window is the calendar month, or quota_days-long periods counted from
  * quota_resets_on (the reset date shown in the provider's dashboard).
  */
@@ -21,8 +22,10 @@ final readonly class MonthlyQuota
     public function exhausted(string $source): bool
     {
         $limit = (int) $this->config->get("jobs.providers.{$source}.monthly_limit", 0);
+        $daily = (int) $this->config->get("jobs.providers.{$source}.daily_limit", 0);
 
-        return $limit > 0 && $this->used($source) >= $limit;
+        return ($limit > 0 && $this->used($source) >= $limit)
+            || ($daily > 0 && (int) $this->cache->get($this->dayKey($source), 0) >= $daily);
     }
 
     public function used(string $source): int
@@ -35,6 +38,14 @@ final readonly class MonthlyQuota
         $key = $this->key($source);
         $this->cache->add($key, 0, now()->addDays(40));
         $this->cache->increment($key);
+
+        $this->cache->add($this->dayKey($source), 0, now()->addDays(2));
+        $this->cache->increment($this->dayKey($source));
+    }
+
+    private function dayKey(string $source): string
+    {
+        return "provider-quota:{$source}:day:".now()->format('Y-m-d');
     }
 
     private function key(string $source): string

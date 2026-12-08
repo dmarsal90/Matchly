@@ -43,10 +43,20 @@ final readonly class JobDraft
         public ?DateTimeImmutable $postedAt = null,
         /** Used when nothing in the posting says otherwise (true for remote-only boards). */
         public bool $remoteByDefault = false,
+        public ?string $city = null,
+        public ?string $countryCode = null,
+        /** @var list<array{publisher: string, url: string, is_direct: bool}> */
+        public array $applyOptions = [],
     ) {}
 
     public function withDescription(string $description): self
     {
-        return new self(...[...get_object_vars($this), 'description' => $description]);
+        return $this->with(['description' => $description]);
+    }
+
+    /** @param array<string, mixed> $changes */
+    public function with(array $changes): self
+    {
+        return new self(...[...get_object_vars($this), ...$changes]);
     }
 }

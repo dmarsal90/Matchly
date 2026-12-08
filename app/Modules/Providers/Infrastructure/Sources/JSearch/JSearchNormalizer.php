@@ -47,6 +47,29 @@ final class JSearchNormalizer implements JobNormalizer
             ),
             postedAt: $job->date('job_posted_at_datetime_utc'),
             remoteByDefault: $job->bool('job_is_remote') === true,
+            city: $job->string('job_city'),
+            countryCode: $job->string('job_country'),
+            applyOptions: $this->applyOptions($job->array('apply_options')),
         );
+    }
+
+    /**
+     * @param  array<mixed>  $options
+     * @return list<array{publisher: string, url: string, is_direct: bool}>
+     */
+    private function applyOptions(array $options): array
+    {
+        $result = [];
+        foreach ($options as $option) {
+            $option = Payload::of(is_array($option) ? $option : []);
+            $publisher = Text::clean($option->string('publisher'));
+            $url = $option->string('apply_link');
+
+            if ($publisher !== null && $url !== null) {
+                $result[] = ['publisher' => mb_substr($publisher, 0, 120), 'url' => $url, 'is_direct' => $option->bool('is_direct') === true];
+            }
+        }
+
+        return $result;
     }
 }

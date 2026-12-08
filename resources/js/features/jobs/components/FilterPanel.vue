@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Separator } from '@/components/ui/separator';
 import DateFilter from '@/features/jobs/components/DateFilter.vue';
+import LocationFilter from '@/features/jobs/components/LocationFilter.vue';
 import type {
     JobFilters,
     JobOptions,
@@ -88,6 +89,12 @@ function applySalary(): void {
                 </option>
             </NativeSelect>
         </div>
+
+        <LocationFilter
+            :filters="filters"
+            :places="options.places"
+            @set="(key, value) => emit('set', key, value)"
+        />
 
         <DateFilter
             :presets="options.posted"

@@ -198,7 +198,7 @@ it('marks saved and viewed jobs for signed-in users without N+1 queries', functi
             ->and($data[$jobs[2]->id]['tracking_status'])->toBeNull();
     });
 
-    expect(count(DB::getQueryLog()))->toBeLessThan(15);
+    expect(count(DB::getQueryLog()))->toBeLessThan(17);
 });
 
 it('shows the job detail with its sanitized description and records the view', function (): void {

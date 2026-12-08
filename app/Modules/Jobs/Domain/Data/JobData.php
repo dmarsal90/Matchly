@@ -45,6 +45,10 @@ final readonly class JobData
         public array $tags,
         public ?DateTimeImmutable $postedAt,
         public array $flagReasons = [],
+        public ?string $city = null,
+        public ?string $countryCode = null,
+        /** @var list<array{publisher: string, url: string, is_direct: bool}> */
+        public array $applyOptions = [],
     ) {}
 
     public static function fromDraft(JobDraft $draft, Classification $classification): self
@@ -70,6 +74,9 @@ final readonly class JobData
             salaryText: $draft->salaryText,
             tags: $draft->tags,
             postedAt: $draft->postedAt,
+            city: $classification->city,
+            countryCode: $classification->countryCode,
+            applyOptions: $draft->applyOptions,
         );
     }
 

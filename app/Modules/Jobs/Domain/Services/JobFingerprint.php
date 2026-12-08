@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Modules\Jobs\Domain\Services;
 
 /**
- * Identifies the same posting published by several sources: title and company
- * reduced to their meaningful words. Paired with the canonical apply URL by
+ * Identifies the same posting published by several sources: title, company and
+ * city (none for remote jobs) reduced to their meaningful words. Paired with the canonical apply URL by
  * the repository to detect cross-source duplicates.
  */
 final class JobFingerprint
@@ -18,9 +18,11 @@ final class JobFingerprint
 
     private const array TITLE_NOISE = ['remote', 'hybrid', 'mwd', 'fmd', 'mfd', 'wmd', 'gn', 'fully', 'anywhere', 'worldwide', 'f', 'm', 'w', 'd'];
 
-    public static function make(string $title, string $company): string
+    public static function make(string $title, string $company, ?string $city = null): string
     {
-        return hash('xxh128', self::normalizeTitle($title).'|'.self::normalizeCompany($company));
+        $place = implode(' ', self::words($city ?? ''));
+
+        return hash('xxh128', self::normalizeTitle($title).'|'.self::normalizeCompany($company).($place !== '' ? '|'.$place : ''));
     }
 
     public static function normalizeTitle(string $title): string

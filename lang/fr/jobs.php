@@ -10,6 +10,9 @@ return [
     'results' => '{0} Aucune offre|{1} :count offre|[2,*] :count offres',
     'showing' => 'Affichage de :from à :to sur :total',
     'filters' => [
+        'country' => 'Pays',
+        'any_country' => 'Tous les pays',
+        'city' => 'Ville',
         'title' => 'Filtres',
         'open' => 'Filtres',
         'clear' => 'Effacer les filtres',
@@ -216,6 +219,8 @@ return [
         'page' => 'Page :page',
     ],
     'show' => [
+        'apply_on' => 'Postuler sur',
+        'direct' => 'directe',
         'ghost' => [
             'title' => 'Cette annonce est peut-être périmée',
             'old' => 'Elle est en ligne depuis longtemps.',

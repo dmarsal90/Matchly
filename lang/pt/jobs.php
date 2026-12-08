@@ -10,6 +10,9 @@ return [
     'results' => '{0} Nenhuma oferta|{1} :count oferta|[2,*] :count ofertas',
     'showing' => 'A mostrar :from–:to de :total',
     'filters' => [
+        'country' => 'País',
+        'any_country' => 'Qualquer país',
+        'city' => 'Cidade',
         'title' => 'Filtros',
         'open' => 'Filtros',
         'clear' => 'Limpar filtros',
@@ -216,6 +219,8 @@ return [
         'page' => 'Página :page',
     ],
     'show' => [
+        'apply_on' => 'Candidatar-se em',
+        'direct' => 'direta',
         'ghost' => [
             'title' => 'Esta oferta pode estar desatualizada',
             'old' => 'Está publicada há bastante tempo.',

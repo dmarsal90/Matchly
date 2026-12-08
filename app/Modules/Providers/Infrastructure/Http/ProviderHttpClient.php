@@ -130,11 +130,10 @@ final class ProviderHttpClient
     private function send(string $provider, string $url, callable $call): Response
     {
         if ($this->quota->exhausted($provider)) {
-            throw ProviderRequestFailed::for($provider, $url, 429, new RuntimeException('monthly request quota used up'));
+            throw ProviderRequestFailed::for($provider, $url, 429, new RuntimeException('free plan quota used up'));
         }
 
         $this->throttle($provider);
-        // shortcut: counts calls, not retries; revisit if the provider bills retried requests.
         $this->quota->hit($provider);
 
         $request = $this->http
@@ -142,7 +141,8 @@ final class ProviderHttpClient
             ->timeout((int) $this->config->get('jobs.http.timeout', 20))
             ->connectTimeout((int) $this->config->get('jobs.http.connect_timeout', 10))
             ->retry(
-                (int) $this->config->get('jobs.http.retries', 3),
+                // Every attempt counts against a capped plan, so those never retry.
+                $this->config->get("jobs.providers.{$provider}.monthly_limit") ? 1 : (int) $this->config->get('jobs.http.retries', 3),
                 fn (int $attempt): int => (int) $this->config->get('jobs.http.retry_base_ms', 500) * (2 ** ($attempt - 1)),
                 // Called with null for non-2xx responses that are not errors (304 Not Modified).
                 fn (?Throwable $exception): bool => $exception instanceof ConnectionException

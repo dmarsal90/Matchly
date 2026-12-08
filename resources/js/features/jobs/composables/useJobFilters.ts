@@ -35,6 +35,8 @@ export function toQuery(
     for (const key of MULTI_KEYS) {
         if (filters[key].length > 0) query[key] = filters[key].join(',');
     }
+    if (filters.country) query.country = filters.country;
+    if (filters.city) query.city = filters.city;
     if (filters.posted) query.posted = filters.posted;
     if (filters.from) query.from = filters.from;
     if (filters.to) query.to = filters.to;
@@ -110,6 +112,8 @@ export function useJobFilters(server: Ref<JobFilters>, defaultPerPage: number) {
         for (const key of MULTI_KEYS) state[key] = [];
         Object.assign(state, {
             q: null,
+            country: null,
+            city: null,
             posted: null,
             from: null,
             to: null,
@@ -133,6 +137,8 @@ export function useJobFilters(server: Ref<JobFilters>, defaultPerPage: number) {
             MULTI_KEYS.reduce((total, key) => total + state[key].length, 0) +
             (state.posted || state.from || state.to ? 1 : 0) +
             (state.salary_min ? 1 : 0) +
+            (state.country ? 1 : 0) +
+            (state.city ? 1 : 0) +
             (state.min_score ? 1 : 0),
     );
 

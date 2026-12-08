@@ -10,6 +10,9 @@ return [
     'results' => '{0} Nessuna offerta|{1} :count offerta|[2,*] :count offerte',
     'showing' => 'Visualizzazione da :from a :to di :total',
     'filters' => [
+        'country' => 'Paese',
+        'any_country' => 'Qualsiasi paese',
+        'city' => 'Città',
         'title' => 'Filtri',
         'open' => 'Filtri',
         'clear' => 'Cancella i filtri',
@@ -216,6 +219,8 @@ return [
         'page' => 'Pagina :page',
     ],
     'show' => [
+        'apply_on' => 'Candidati su',
+        'direct' => 'diretta',
         'ghost' => [
             'title' => 'Questo annuncio potrebbe essere obsoleto',
             'old' => 'È online da molto tempo.',
