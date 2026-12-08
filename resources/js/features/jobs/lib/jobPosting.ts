@@ -17,8 +17,13 @@ const SALARY_UNIT = {
     year: 'YEAR',
 } as const;
 
+/** Their API terms forbid passing jobs on to Google for Jobs or other third parties. */
+const NOT_SYNDICATED = ['himalayas', 'remotive'];
+
 /** schema.org JobPosting for Google for Jobs, serialised so it can sit inside a <script> tag. */
-export function jobPostingJsonLd(job: Job): string {
+export function jobPostingJsonLd(job: Job): string | null {
+    if (NOT_SYNDICATED.includes(job.source.key)) return null;
+
     const { salary } = job;
     const remote = job.work_mode === 'remote';
     const countries = job.allowed_regions.filter((code) => code.length === 2);

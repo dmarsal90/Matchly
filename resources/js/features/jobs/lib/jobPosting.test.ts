@@ -6,6 +6,7 @@ const job = {
     title: 'Backend Engineer',
     company: 'Initech',
     company_logo_url: null,
+    source: { key: 'arbeitnow', name: 'Arbeitnow', url: 'https://example.com' },
     location: null,
     work_mode: 'remote',
     allowed_regions: ['US', 'EUROPE'],
@@ -23,7 +24,7 @@ const job = {
 
 describe('jobPostingJsonLd', () => {
     it('describes a remote posting with country and salary', () => {
-        const posting = JSON.parse(jobPostingJsonLd(job));
+        const posting = JSON.parse(jobPostingJsonLd(job)!);
 
         expect(posting.jobLocationType).toBe('TELECOMMUTE');
         expect(posting.applicantLocationRequirements).toEqual([
@@ -40,4 +41,13 @@ describe('jobPostingJsonLd', () => {
     it('cannot close the script block from the description', () => {
         expect(jobPostingJsonLd(job)).not.toContain('<');
     });
+
+    it.each(['himalayas', 'remotive'])(
+        'publishes no structured data for %s jobs',
+        (key) => {
+            const source = { key, name: key, url: 'https://example.com' };
+
+            expect(jobPostingJsonLd({ ...job, source })).toBeNull();
+        },
+    );
 });

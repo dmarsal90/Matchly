@@ -211,6 +211,8 @@ Todas van en `.env` y todas tienen plan gratuito. **No añadas ninguna tarjeta**
 
 Las cuatro fuentes de búsqueda (JSearch/SerpApi, Google Jobs, LinkedIn, Bing) hacen una consulta al día, guardan la respuesta 6 horas y tienen topes diarios y mensuales dentro del plan gratuito. Al agotarlos se omiten y el resto de fuentes sigue.
 
+Condiciones de uso de cada fuente y lo que queda por confirmar: [docs/job-source-terms.md](docs/job-source-terms.md).
+
 Cómo añadir una fuente: [docs/adding-a-job-provider.md](docs/adding-a-job-provider.md).
 
 ## Funciones en detalle
