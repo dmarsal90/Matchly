@@ -7,6 +7,13 @@ return [
     'description' => 'Le tue offerte salvate e lo stato di ogni candidatura.',
     'empty' => 'Non hai ancora salvato nessuna offerta. Usa la stella nell\'elenco per tenerle qui.',
     'browse' => 'Sfoglia le offerte',
+    'column' => [
+        'to_apply' => 'Da inviare',
+        'applied' => 'Inviata',
+        'interview' => 'Colloquio',
+        'offer' => 'Offerta',
+        'discarded' => 'Scartata',
+    ],
     'status' => [
         'saved' => 'Salvata',
         'prepared' => 'Preparata',

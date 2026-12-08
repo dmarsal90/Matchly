@@ -72,6 +72,7 @@ final class ApplicationController
                     : null,
             ])->values()->all(),
             'statuses' => array_column(ApplicationStatus::cases(), 'value'),
+            'columns' => ApplicationStatus::columns(),
         ]);
     }
 

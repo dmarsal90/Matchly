@@ -7,6 +7,13 @@ return [
     'description' => 'Your saved jobs and how each application is going.',
     'empty' => 'You have not saved any job yet. Use the star in the listing to keep them here.',
     'browse' => 'Browse jobs',
+    'column' => [
+        'to_apply' => 'To apply',
+        'applied' => 'Applied',
+        'interview' => 'Interview',
+        'offer' => 'Offer',
+        'discarded' => 'Discarded',
+    ],
     'status' => [
         'saved' => 'Saved',
         'prepared' => 'Prepared',

@@ -41,6 +41,7 @@ type TrackedApplication = {
 const props = defineProps<{
     applications: TrackedApplication[];
     statuses: string[];
+    columns: { key: string; statuses: string[] }[];
 }>();
 
 defineOptions({
@@ -55,12 +56,23 @@ const notes = reactive<Record<number, string>>(
     ),
 );
 
-const columns = computed(() =>
-    props.statuses.map((status) => ({
-        status,
-        items: props.applications.filter((item) => item.status === status),
+const board = computed(() =>
+    props.columns.map((column) => ({
+        ...column,
+        items: props.applications.filter((item) =>
+            column.statuses.includes(item.status),
+        ),
     })),
 );
+
+// Dragging is a shortcut for the mouse; the "move to" select does the same with the keyboard.
+let dragged: TrackedApplication | null = null;
+function drop(statuses: string[]): void {
+    if (dragged && !statuses.includes(dragged.status)) {
+        save(dragged, statuses[0]);
+    }
+    dragged = null;
+}
 
 function setDeadline(item: TrackedApplication, deadline: string): void {
     router.patch(
@@ -114,18 +126,23 @@ const formatDate = (iso: string): string =>
             >
         </EmptyState>
 
-        <div v-else class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div
+            v-else
+            class="grid items-start gap-4 md:auto-cols-[minmax(16rem,1fr)] md:grid-flow-col md:overflow-x-auto md:pb-2"
+        >
             <section
-                v-for="column in columns"
-                :key="column.status"
+                v-for="column in board"
+                :key="column.key"
                 class="space-y-3 rounded-xl bg-muted/40 p-3"
-                :aria-labelledby="`column-${column.status}`"
+                :aria-labelledby="`column-${column.key}`"
+                @dragover.prevent
+                @drop.prevent="drop(column.statuses)"
             >
                 <h2
-                    :id="`column-${column.status}`"
+                    :id="`column-${column.key}`"
                     class="flex items-center justify-between px-1 text-sm font-semibold"
                 >
-                    {{ trans(`applications.status.${column.status}`) }}
+                    {{ trans(`applications.column.${column.key}`) }}
                     <span class="text-muted-foreground">{{
                         column.items.length
                     }}</span>
@@ -136,7 +153,12 @@ const formatDate = (iso: string): string =>
                     :key="item.id"
                     class="space-y-3 rounded-lg border bg-card p-3"
                 >
-                    <div class="space-y-0.5">
+                    <div
+                        class="cursor-grab space-y-0.5"
+                        draggable="true"
+                        @dragstart="dragged = item"
+                        @dragend="dragged = null"
+                    >
                         <Link
                             :href="
                                 show({ job: item.job.id, slug: item.job.slug })

@@ -7,6 +7,13 @@ return [
     'description' => 'Tus ofertas guardadas y el seguimiento de cada candidatura.',
     'empty' => 'Aún no has guardado ninguna oferta. Usa la estrella del listado para guardarlas aquí.',
     'browse' => 'Ver ofertas',
+    'column' => [
+        'to_apply' => 'Por aplicar',
+        'applied' => 'Aplicado',
+        'interview' => 'Entrevista',
+        'offer' => 'Oferta',
+        'discarded' => 'Descartado',
+    ],
     'status' => [
         'saved' => 'Guardada',
         'prepared' => 'Preparada',
