@@ -154,7 +154,9 @@ test('company notes reach the cover letter', async ({ page }) => {
     await expect(panel.getByText('Escrita por ti')).toBeVisible();
     await expectNoViolations(page);
 
-    await page.getByRole('button', { name: 'Generar CV para esta oferta' }).click();
+    await page
+        .getByRole('button', { name: 'Generar CV para esta oferta' })
+        .click();
     await page
         .getByRole('dialog', { name: 'Solicitud rápida' })
         .getByRole('button', { name: 'Preparar solicitud' })
