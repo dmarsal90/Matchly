@@ -24,7 +24,9 @@ test('prepares, reviews and approves a quick application', async ({ page }) => {
         .getByRole('link', { name: 'Desarrollador Backend Senior' })
         .click();
     await expect(page).toHaveURL(/\/jobs\/\d+/);
-    await page.getByRole('button', { name: 'Generar CV para esta oferta' }).click();
+    await page
+        .getByRole('button', { name: 'Generar CV para esta oferta' })
+        .click();
 
     const dialog = page.getByRole('dialog', { name: 'Solicitud rápida' });
     await expect(dialog).toContainText('Globex');
