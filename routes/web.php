@@ -14,6 +14,7 @@ use App\Modules\Applications\Http\Controllers\InterviewPrepController;
 use App\Modules\Applications\Http\Controllers\QuickApplyController;
 use App\Modules\Applications\Http\Controllers\SavedJobController;
 use App\Modules\Applications\Http\Controllers\SharedReportController;
+use App\Modules\Applications\Http\Controllers\SpontaneousController;
 use App\Modules\Identity\Http\Controllers\OAuthController;
 use App\Modules\Jobs\Http\Controllers\JobController;
 use App\Modules\Jobs\Http\Controllers\SitemapController;
@@ -112,6 +113,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('insights/share/{report}', [SharedReportController::class, 'destroy'])->whereNumber('report')->name('insights.share.destroy');
     Route::get('insights/report', [InsightsController::class, 'report'])->middleware('throttle:30,1')->name('insights.report');
     Route::get('applications', [ApplicationController::class, 'index'])->name('applications.index');
+    Route::get('spontaneous', [SpontaneousController::class, 'index'])->name('spontaneous.index');
+    Route::post('spontaneous/letter', [SpontaneousController::class, 'letter'])->middleware('throttle:quick-apply')->name('spontaneous.letter');
     Route::patch('applications/{application}', [ApplicationController::class, 'update'])->name('applications.update');
     Route::patch('applications/{application}/deadline', [ApplicationController::class, 'deadline'])->whereNumber('application')->name('applications.deadline');
     Route::delete('applications/{application}', [ApplicationController::class, 'destroy'])->name('applications.destroy');

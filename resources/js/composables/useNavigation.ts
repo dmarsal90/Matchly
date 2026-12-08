@@ -5,12 +5,14 @@ import { index as insights } from '@/routes/insights';
 import { index as jobs } from '@/routes/jobs';
 import { index as market } from '@/routes/market';
 import { index as skills } from '@/routes/skills';
+import { index as spontaneous } from '@/routes/spontaneous';
 import type { NavItem } from '@/types';
 import { usePage } from '@inertiajs/vue3';
 import {
     BellRing,
     Briefcase,
     ChartNoAxesColumn,
+    Send,
     Shield,
     Sparkles,
     Star,
@@ -36,6 +38,7 @@ export function useNavigation(): {
             href: insights(),
             icon: ChartNoAxesColumn,
         },
+        { title: trans('nav.spontaneous'), href: spontaneous(), icon: Send },
         { title: trans('nav.market'), href: market(), icon: TrendingUp },
         { title: trans('nav.alerts'), href: alerts(), icon: BellRing },
         { title: trans('nav.profile'), href: editCareer(), icon: UserRound },
