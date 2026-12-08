@@ -17,6 +17,7 @@ return [
     'security' => 'Sicherheit',
     'appearance' => 'Darstellung',
     'extension' => 'Browser-Erweiterung',
+    'spontaneous' => 'Initiativ',
     'market' => 'Markt',
     'radar' => 'Radar',
     'ai' => 'KI',

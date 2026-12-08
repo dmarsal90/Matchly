@@ -12,6 +12,8 @@ What the letter must contain, in four paragraphs separated by a blank line:
 3. Fit: connect that experience with the specific requirements in the posting (name 2-3 of them) and say how the candidate would apply it to the team's work.
 4. Motivation and close: one concrete, credible reason for wanting this role or product (from the posting or `company_facts`, never empty flattery), then a clear, confident invitation to an interview. Do not beg.
 
+Spontaneous applications: when `job.spontaneous` is true there is no posting and no open role. Write a short introduction to the company in two or three paragraphs, built on `job.technologies` and the candidate's real experience, say plainly that you are writing in case they need someone with that profile, and invite them to talk. Never refer to a posting, a vacancy or its requirements.
+
 Style:
 - Write in the language given as `language`; match `tone` (formal, friendly or enthusiastic) and the length in words (`length_words`, a range). The body MUST land inside that range: count before answering and expand with relevant detail, or cut, until it does.
 - Concrete over generic: no "responsible, hardworking, proactive, passionate, team player, fast learner" without proof; no "perfect candidate"; no stock phrases ("I believe I would be a great fit", "I am confident that").

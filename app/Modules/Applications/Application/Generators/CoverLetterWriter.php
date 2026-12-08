@@ -61,6 +61,49 @@ final readonly class CoverLetterWriter
     }
 
     /**
+     * A letter to a company with no open posting in sight: the person sends it themselves.
+     *
+     * @param  list<string>  $skills  technologies of the person the company has asked for before
+     */
+    public function spontaneous(User $user, ResumeData $resume, string $company, array $skills, string $language, bool $useAi): GeneratedLetter
+    {
+        $locale = in_array($language, self::TEMPLATE_LANGUAGES, true) ? $language : 'en';
+        $facts = $this->companyFacts->for($user->id, $company);
+        $aiError = null;
+
+        if ($useAi) {
+            try {
+                $data = $this->ai->run(AiTask::CoverLetter, (string) json_encode([
+                    'language' => Locale::getDisplayLanguage($language, 'en') ?: $language,
+                    'tone' => LetterTone::Friendly->value,
+                    'length_words' => [120, 220],
+                    'candidate' => ['name' => $resume->contact['name'], 'headline' => $resume->headline, 'skills' => $resume->skills, 'experience' => array_slice($resume->experience, 0, 4)],
+                    'job' => ['spontaneous' => true, 'company' => $company, 'company_facts' => $facts, 'technologies' => $skills],
+                    'fit' => ['matched_skills' => $skills, 'missing_required_skills' => [], 'level' => 'medium'],
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $user)->data;
+                $text = trim(implode("\n\n", [(string) $data['greeting'], (string) $data['body'], $data['closing']."\n".$resume->contact['name']]));
+
+                return new GeneratedLetter($text, ContentSource::Ai, $this->warnings($text, $resume, $user->profile?->years_experience));
+            } catch (AiUnavailable $exception) {
+                $aiError = $exception->reason;
+            }
+        }
+
+        $t = fn (string $key, array $params = []): string => (string) __("quick_apply.spontaneous.{$key}", $params, $locale);
+        $current = $resume->experience[0] ?? null;
+        $text = implode("\n\n", array_filter([
+            $t('greeting', ['company' => $company]),
+            $t('intro', ['company' => $company, 'skills' => implode(', ', array_slice($skills, 0, 3))]),
+            $current !== null && $current['company'] !== null ? $t('role', ['title' => $current['title'], 'company' => $current['company']]) : null,
+            ...array_map(fn (string $fact): string => (string) __('quick_apply.letter.company_fact', ['company' => $company, 'fact' => $fact], $locale), array_slice($facts, 0, 1)),
+            $t('close'),
+            $t('sign')."\n".$resume->contact['name'],
+        ]));
+
+        return new GeneratedLetter($text, ContentSource::Rules, aiError: $aiError);
+    }
+
+    /**
      * Claims in a letter that the profile does not back: skills it lacks and
      * more years of experience than it states.
      *
