@@ -49,6 +49,10 @@ return [
             'conflict' => 'Tell me about a disagreement with a colleague and how you handled it.',
             'failure' => 'Tell me about something that went wrong in a project and what you learned.',
             'deadline' => 'Tell me about a time you had to deliver under a tight deadline.',
+            'learning' => 'Tell me about a time you had to learn something new very quickly.',
+            'feedback' => 'Tell me about criticism you received and what you did with it.',
+            'priorities' => 'Tell me how you chose what to do first when everything was urgent.',
+            'proud' => 'Tell me about the work you are proudest of, and why.',
         ],
         'motivation' => [
             'company' => 'Why do you want to work at :company?',
@@ -66,6 +70,8 @@ return [
         ],
     ],
     'practice' => [
+        'score' => ':score out of 100',
+        'model_answer' => 'Model answer',
         'title' => 'Practise this answer',
         'saved' => 'saved',
         'label' => 'Your answer',
@@ -73,10 +79,10 @@ return [
         'save' => 'Save answer',
         'feedback' => 'Comment on my answer',
         'use_ai' => 'Ask AI for comments',
-        'ai_consent' => 'I agree to send this answer to an AI provider so it can comment on it.',
+        'ai_consent' => 'I agree to send my answers and the experience in my CV to an AI provider so it can grade them.',
         'strengths' => 'What it already does well',
         'improvements' => 'What to improve',
-        'source' => ['rules' => 'Simple checks on your text', 'ai' => 'AI comments on your text: it adds no facts and does not rewrite your answer'],
+        'source' => ['rules' => 'Simple checks on your text', 'ai' => 'AI grading: the model answer only uses your own experience'],
         'ai_unavailable' => 'AI is not available (:reason). Here are the simple checks instead.',
         'checks' => [
             'too_short' => 'It is very short: develop it with situation, action and result.',
@@ -89,6 +95,9 @@ return [
         ],
     ],
     'mock' => [
+        'use_ai' => 'Grade with AI',
+        'history' => 'Previous mock interviews',
+        'session' => ':date · :score out of 100 · :answered of :total answered',
         'title' => 'Mock interview',
         'description' => 'The questions for :title at :company, one at a time and against the clock. It is only for you: nothing is sent to anyone.',
         'intro' => 'You will answer :count questions, with about :minutes minutes each as a guide. You can leave one blank. At the end you will see where your answers are weakest.',

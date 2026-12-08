@@ -36,7 +36,7 @@ enum AiTask: string
             self::TailorCv => 3000,
             self::CoverLetter => 1500,
             self::InterviewPrep => 3500,
-            self::InterviewFeedback => 900,
+            self::InterviewFeedback => 6000,
             self::FormAnswer => 700,
         };
     }
@@ -49,7 +49,7 @@ enum AiTask: string
             self::StructureCv => 20000,
             self::SummarizeGithub => 15000,
             self::TailorCv, self::CoverLetter, self::InterviewPrep => 20000,
-            self::InterviewFeedback => 8000,
+            self::InterviewFeedback => 40000,
             self::FormAnswer => 20000,
         };
     }

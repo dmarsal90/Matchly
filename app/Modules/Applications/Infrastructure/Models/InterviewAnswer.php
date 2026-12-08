@@ -14,7 +14,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $application_id
  * @property string $question_key
  * @property string $answer
- * @property array{strengths: list<array{key?: string, text?: string}>, improvements: list<array{key?: string, text?: string}>}|null $feedback
+ * @property array{score?: int, model_answer?: string|null, strengths: list<array{key?: string, text?: string}>, improvements: list<array{key?: string, text?: string}>}|null $feedback
  * @property ContentSource|null $feedback_source
  * @property CarbonImmutable $updated_at
  * @property-read Application $application

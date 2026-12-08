@@ -96,12 +96,30 @@ export type InterviewStar = {
 
 export type PracticeNote = { key?: string; text?: string };
 
+export type PracticeFeedback = {
+    /** Missing on feedback saved before answers were graded. */
+    score?: number;
+    model_answer?: string | null;
+    strengths: PracticeNote[];
+    improvements: PracticeNote[];
+};
+
+export type MockSession = {
+    id: number;
+    score: number;
+    answered: number;
+    total: number;
+    created_at: string;
+    items: {
+        question: string;
+        answer: string | null;
+        feedback: PracticeFeedback | null;
+    }[];
+};
+
 export type PracticeAnswer = {
     answer: string;
-    feedback: {
-        strengths: PracticeNote[];
-        improvements: PracticeNote[];
-    } | null;
+    feedback: PracticeFeedback | null;
     feedback_source: 'ai' | 'rules' | null;
 };
 

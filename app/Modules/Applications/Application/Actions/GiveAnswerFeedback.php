@@ -11,34 +11,45 @@ use App\Modules\Applications\Infrastructure\Models\InterviewAnswer;
 use App\Modules\Identity\Application\Actions\GrantConsent;
 use App\Modules\Identity\Domain\Enums\ConsentPurpose;
 
-/** Feedback on a practised answer, from plain checks or, if the person asks, from AI. */
+/** Grades practised answers, with plain checks or, if the person asks, with AI. */
 final readonly class GiveAnswerFeedback
 {
     public function __construct(private AnswerFeedbackWriter $writer, private ResumeBuilder $resumes, private GrantConsent $grantConsent) {}
 
     /**
-     * @return array{answer: InterviewAnswer, aiError: string|null}|null null when there is no answer or question to comment on
+     * @param  list<string>  $keys
+     * @return array{graded: int, aiError: string|null} keys without a question or an answer are ignored
      */
-    public function handle(Application $application, string $key, bool $useAi): ?array
+    public function handle(Application $application, array $keys, bool $useAi): array
     {
         $application->loadMissing('user', 'interviewPrep');
         $user = $application->user;
-        $question = SaveInterviewAnswer::questionFor($application, $key);
-        $answer = InterviewAnswer::query()->where('application_id', $application->id)->where('question_key', $key)->first();
-        if ($user === null || $question === null || $answer === null) {
-            return null;
+        $answers = [];
+        $items = [];
+        foreach (InterviewAnswer::query()->where('application_id', $application->id)->whereIn('question_key', $keys)->get() as $answer) {
+            $question = SaveInterviewAnswer::questionFor($application, $answer->question_key);
+            if ($question !== null) {
+                $answers[] = $answer;
+                $items[] = [...$question, 'answer' => $answer->answer];
+            }
+        }
+
+        if ($user === null || $answers === []) {
+            return ['graded' => 0, 'aiError' => null];
         }
 
         if ($useAi) {
-            // The checkbox is the explicit consent to send the answer to an AI provider.
+            // The checkbox is the explicit consent to send the answers to an AI provider.
             $this->grantConsent->handle($user, ConsentPurpose::AiProcessing);
         }
 
         $language = $application->interviewPrep->language ?? app()->getLocale();
-        $result = $this->writer->write($user, $question['question'], $question['skill'], $answer->answer, $language, $this->resumes->for($user, $language)->skills, $useAi);
+        $written = $this->writer->write($user, $items, $this->resumes->for($user, $language), $language, $useAi);
 
-        $answer->fill(['feedback' => $result['feedback'], 'feedback_source' => $result['source']])->save();
+        foreach ($answers as $index => $answer) {
+            $answer->fill(['feedback' => $written['results'][$index]['feedback'], 'feedback_source' => $written['results'][$index]['source']])->save();
+        }
 
-        return ['answer' => $answer, 'aiError' => $result['aiError']];
+        return ['graded' => count($answers), 'aiError' => $written['aiError']];
     }
 }

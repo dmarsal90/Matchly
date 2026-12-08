@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AnswerGrade from '@/features/applications/components/AnswerGrade.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -49,10 +50,6 @@ function askFeedback(): void {
     feedbackForm.post(feedbackRoute.url(props.applicationId), {
         preserveScroll: true,
     });
-}
-
-function note(item: { key?: string; text?: string }): string {
-    return item.text ?? trans(`interview_prep.practice.checks.${item.key}`);
 }
 </script>
 
@@ -146,32 +143,7 @@ function note(item: { key?: string; text?: string }): string {
                         )
                     }}
                 </p>
-                <div v-if="saved.feedback.strengths.length">
-                    <p class="font-medium">
-                        {{ trans('interview_prep.practice.strengths') }}
-                    </p>
-                    <ul class="list-disc space-y-0.5 pl-5">
-                        <li
-                            v-for="(item, index) in saved.feedback.strengths"
-                            :key="index"
-                        >
-                            {{ note(item) }}
-                        </li>
-                    </ul>
-                </div>
-                <div v-if="saved.feedback.improvements.length">
-                    <p class="font-medium">
-                        {{ trans('interview_prep.practice.improvements') }}
-                    </p>
-                    <ul class="list-disc space-y-0.5 pl-5">
-                        <li
-                            v-for="(item, index) in saved.feedback.improvements"
-                            :key="index"
-                        >
-                            {{ note(item) }}
-                        </li>
-                    </ul>
-                </div>
+                <AnswerGrade :feedback="saved.feedback" />
             </div>
         </div>
     </details>
