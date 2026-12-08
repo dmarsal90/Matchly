@@ -48,3 +48,11 @@ it('does not penalise keywords when the job lists none, and gives half for a par
 
     expect(array_column($report['checks'], 'points', 'key'))->toMatchArray(['keywords' => 20, 'pdf' => 10]);
 });
+
+it('gives reordering a CV the same score, and no keyword it does not show', function (): void {
+    $resume = scorerResume(['skills' => ['PHP', 'Laravel']]);
+    $score = fn (ResumeData $cv): array => app(ResumeScorer::class)->score($cv, requiring('laravel', 'redis'));
+
+    expect($score($resume->with(['skills' => ['Laravel', 'PHP']])))->toBe($score($resume))
+        ->and($score($resume)['keywords']['missing'])->toBe(['Redis']);
+});

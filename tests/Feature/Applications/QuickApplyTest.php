@@ -77,6 +77,7 @@ it('prepares a package without AI: tailored CV and a template letter in the post
         ->has('package.resume.experience', 1)
         ->has('package.master_resume')
         ->has('ats.checks', 5)
+        ->where('ats.before', fn (int $before): bool => $before > 0 && $before <= 100)
         ->where('ats.score', fn (int $score): bool => $score > 0 && $score <= 100));
 });
 

@@ -56,14 +56,22 @@ final class QuickApplyController
 
         $resume = $package->resumeData();
         $warnings = array_column((array) $package->warnings, 'key');
+        $ats = null;
+
+        if ($resume !== null) {
+            $needed = $requirements->handle($job);
+            $pdfReadable = in_array('ats_unreadable', $warnings, true) ? false : (in_array('ats_missing', $warnings, true) ? null : true);
+            $master = $package->masterResumeData();
+            // Same PDF verdict for both, so the difference is only what tailoring changed.
+            $ats = [
+                ...$scorer->score($resume, $needed, $pdfReadable),
+                'before' => $master === null ? null : $scorer->score($master, $needed, $pdfReadable)['score'],
+            ];
+        }
 
         return Inertia::render('applications/Package', [
             'package' => (new PackageResource($package))->resolve(),
-            'ats' => $resume === null ? null : $scorer->score(
-                $resume,
-                $requirements->handle($job),
-                in_array('ats_unreadable', $warnings, true) ? false : (in_array('ats_missing', $warnings, true) ? null : true),
-            ),
+            'ats' => $ats,
             'job' => [
                 'id' => $job->id,
                 'slug' => Str::slug(Str::limit($job->title.' '.$job->company, 80, '')),

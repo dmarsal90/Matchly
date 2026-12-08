@@ -85,6 +85,8 @@ return [
     'download_resume' => 'Descargar CV (PDF)',
     'download_requires_approval' => 'Aprueba la solicitud para descargar el CV.',
     'ats' => [
+        'change' => 'Antes de adaptarlo: :before. Después: :after.',
+        'honest' => 'Adaptar el CV reordena y reformula lo que ya tienes; nunca añade experiencia.',
         'title' => 'Compatibilidad con ATS',
         'score' => ':score de 100',
         'ok' => 'Correcto',
