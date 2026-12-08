@@ -49,6 +49,10 @@ return [
             'conflict' => 'Erzähl mir von einer Meinungsverschiedenheit mit einem Kollegen und wie du damit umgegangen bist.',
             'failure' => 'Erzähl mir von etwas, das in einem Projekt schiefgelaufen ist, und was du daraus gelernt hast.',
             'deadline' => 'Erzähl mir von einer Situation, in der du unter knapper Frist liefern musstest.',
+            'learning' => 'Erzähl mir, wann du sehr schnell etwas Neues lernen musstest.',
+            'feedback' => 'Erzähl mir von Kritik, die du bekommen hast, und was du damit gemacht hast.',
+            'priorities' => 'Wie hast du entschieden, was zuerst kommt, als alles dringend war?',
+            'proud' => 'Erzähl mir, auf welche Arbeit du am stolzesten bist und warum.',
         ],
         'motivation' => [
             'company' => 'Warum möchtest du bei :company arbeiten?',
@@ -66,6 +70,8 @@ return [
         ],
     ],
     'practice' => [
+        'score' => ':score von 100',
+        'model_answer' => 'Musterantwort',
         'title' => 'Diese Antwort üben',
         'saved' => 'gespeichert',
         'label' => 'Deine Antwort',
@@ -73,10 +79,10 @@ return [
         'save' => 'Antwort speichern',
         'feedback' => 'Meine Antwort kommentieren',
         'use_ai' => 'KI um Kommentare bitten',
-        'ai_consent' => 'Ich bin damit einverstanden, diese Antwort an einen KI-Anbieter zu senden, damit er sie kommentiert.',
+        'ai_consent' => 'Ich bin damit einverstanden, meine Antworten und die Berufserfahrung aus meinem Lebenslauf zur Bewertung an einen KI-Anbieter zu senden.',
         'strengths' => 'Was sie schon gut macht',
         'improvements' => 'Was du verbessern kannst',
-        'source' => ['rules' => 'Einfache Prüfungen deines Textes', 'ai' => 'KI-Kommentare zu deinem Text: Sie fügt keine Fakten hinzu und schreibt deine Antwort nicht um'],
+        'source' => ['rules' => 'Einfache Prüfungen deines Textes', 'ai' => 'KI-Bewertung: Die Musterantwort nutzt nur deine eigene Erfahrung'],
         'ai_unavailable' => 'Die KI ist nicht verfügbar (:reason). Hier stattdessen die einfachen Prüfungen.',
         'checks' => [
             'too_short' => 'Sie ist sehr kurz: Entwickle sie mit Situation, Handlung und Ergebnis weiter.',
@@ -89,6 +95,9 @@ return [
         ],
     ],
     'mock' => [
+        'use_ai' => 'Mit KI bewerten',
+        'history' => 'Frühere Probeinterviews',
+        'session' => ':date · :score von 100 · :answered von :total beantwortet',
         'title' => 'Probegespräch',
         'description' => 'Die Fragen für :title bei :company, eine nach der anderen und gegen die Uhr. Nur für dich: Nichts wird an irgendjemanden gesendet.',
         'intro' => 'Du beantwortest :count Fragen, mit etwa :minutes Minuten pro Frage als Richtwert. Du kannst eine leer lassen. Am Ende siehst du, wo deine Antworten am schwächsten sind.',

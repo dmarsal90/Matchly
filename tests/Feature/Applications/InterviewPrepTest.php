@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Modules\Applications\Domain\Enums\ApplicationStatus;
 use App\Modules\Applications\Infrastructure\Models\Application;
 use App\Modules\Applications\Infrastructure\Models\InterviewPrep;
+use App\Modules\Applications\Infrastructure\Models\InterviewSession;
 use App\Modules\Identity\Infrastructure\Models\User;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -193,12 +194,15 @@ describe('practising answers', function (): void {
         $this->post(route('applications.interview-prep.feedback', $application), ['key' => sha1('nope')])->assertNotFound();
     });
 
-    it('asks the AI only to comment, never sends more than the answer and the skills, and falls back to the rules', function (): void {
+    it('grades with the AI, drops a model answer it invented and falls back to the rules', function (): void {
         config(['ai.enabled' => true, 'ai.fallback_order' => ['anthropic'], 'ai.providers.anthropic.api_key' => 'server-key']);
-        Http::fake(['api.anthropic.com/*' => Http::sequence()->push(['content' => [['type' => 'tool_use', 'name' => 'submit_result', 'input' => [
+        Http::fake(['api.anthropic.com/*' => Http::sequence()->push(['content' => [['type' => 'tool_use', 'name' => 'submit_result', 'input' => ['answers' => [[
+            'index' => 0,
+            'score' => 72,
             'strengths' => ['You open with a concrete project.'],
             'improvements' => ['Say what the measurable result was.'],
-        ]]], 'usage' => ['input_tokens' => 200, 'output_tokens' => 80]])->whenEmpty(Http::response('boom', 500))]);
+            'model_answer' => 'I built an API with Laravel and cut latency by 93%.',
+        ]]]]], 'usage' => ['input_tokens' => 200, 'output_tokens' => 80]])->whenEmpty(Http::response('boom', 500))]);
 
         $user = candidateWithProfile();
         $application = preparedFor($user);
@@ -208,10 +212,12 @@ describe('practising answers', function (): void {
         $this->post(route('applications.interview-prep.feedback', $application), ['key' => $key, 'use_ai' => true])->assertSessionHasErrors('ai_consent');
         $this->post(route('applications.interview-prep.feedback', $application), ['key' => $key, 'use_ai' => true, 'ai_consent' => '1'])->assertSessionHasNoErrors();
 
-        $feedback = $application->interviewAnswers()->sole();
-        expect($feedback->feedback_source->value)->toBe('ai')
-            ->and($feedback->feedback)->toBe(['strengths' => [['text' => 'You open with a concrete project.']], 'improvements' => [['text' => 'Say what the measurable result was.']]]);
-        Http::assertSent(fn (Request $request): bool => str_contains((string) json_encode($request->data()), 'candidate_skills') && ! str_contains((string) json_encode($request->data()), 'company_facts'));
+        $graded = $application->interviewAnswers()->sole();
+        expect($graded->feedback_source->value)->toBe('ai')
+            ->and($graded->feedback['score'])->toBe(72)
+            // 93% is not something the person ever wrote.
+            ->and($graded->feedback['model_answer'])->not->toContain('93');
+        Http::assertSent(fn (Request $request): bool => str_contains((string) json_encode($request->data()), 'candidate_experience') && ! str_contains((string) json_encode($request->data()), 'company_facts'));
 
         $this->post(route('applications.interview-prep.feedback', $application), ['key' => $key, 'use_ai' => true])->assertSessionHasNoErrors();
         expect($application->interviewAnswers()->sole()->feedback_source->value)->toBe('rules');
@@ -239,7 +245,8 @@ describe('mock interview', function (): void {
         $this->get(route('applications.interview-prep.mock', $application))->assertInertia(fn (Assert $page) => $page
             ->component('applications/MockInterview')
             ->where('secondsPerAnswer', 180)
-            ->has('questions')
+            ->has('questions', 7)
+            ->has('sessions', 0)
             ->where('questions.0.key', fn (string $value): bool => strlen($value) === 40));
 
         $this->put(route('applications.interview-prep.answer', $application), ['key' => $key, 'answer' => 'Laravel.']);
@@ -248,7 +255,22 @@ describe('mock interview', function (): void {
         $answers = $application->interviewAnswers()->get();
         expect($answers)->toHaveCount(1)
             ->and($answers->first()->feedback_source->value)->toBe('rules')
-            ->and(array_column($answers->first()->feedback['improvements'], 'key'))->toContain('too_short');
+            ->and(array_column($answers->first()->feedback['improvements'], 'key'))->toContain('too_short')
+            ->and($answers->first()->feedback['score'])->toBe(30);
+
+        // The session keeps the answer as it was, whatever happens to it later.
+        $this->put(route('applications.interview-prep.answer', $application), ['key' => $key, 'answer' => '']);
+        $this->get(route('applications.interview-prep.mock', $application))->assertInertia(fn (Assert $page) => $page
+            ->has('sessions', 1)
+            ->where('sessions.0.score', 30)
+            ->where('sessions.0.answered', 1)
+            ->where('sessions.0.total', 7)
+            ->where('sessions.0.items', fn ($items): bool => collect($items)->contains('answer', 'Laravel.')));
+
+        // Nothing answered, nothing to keep.
+        $this->post(route('applications.interview-prep.mock.review', $application))->assertRedirect();
+        expect(InterviewSession::query()->count())->toBe(1)
+            ->and(DB::table('interview_sessions')->value('content'))->not->toContain('Laravel');
     });
 
     it('is only for the owner', function (): void {

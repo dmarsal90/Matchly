@@ -49,6 +49,10 @@ return [
             'conflict' => 'Cuéntame un desacuerdo con un compañero y cómo lo gestionaste.',
             'failure' => 'Cuéntame algo que salió mal en un proyecto y qué aprendiste.',
             'deadline' => 'Cuéntame una vez que tuviste que entregar con un plazo muy ajustado.',
+            'learning' => 'Cuéntame una vez que tuviste que aprender algo nuevo muy rápido.',
+            'feedback' => 'Cuéntame una crítica que recibiste y qué hiciste con ella.',
+            'priorities' => 'Cuéntame cómo decidiste qué hacer primero cuando todo era urgente.',
+            'proud' => 'Cuéntame el trabajo del que estás más orgulloso y por qué.',
         ],
         'motivation' => [
             'company' => '¿Por qué quieres trabajar en :company?',
@@ -66,6 +70,8 @@ return [
         ],
     ],
     'practice' => [
+        'score' => ':score de 100',
+        'model_answer' => 'Respuesta modelo',
         'title' => 'Practicar esta respuesta',
         'saved' => 'guardada',
         'label' => 'Tu respuesta',
@@ -73,10 +79,10 @@ return [
         'save' => 'Guardar respuesta',
         'feedback' => 'Comentar mi respuesta',
         'use_ai' => 'Pedir comentarios a la IA',
-        'ai_consent' => 'Acepto enviar esta respuesta a un proveedor de IA para comentarla.',
+        'ai_consent' => 'Acepto enviar mis respuestas y la experiencia de mi CV a un proveedor de IA para corregirlas.',
         'strengths' => 'Qué ya hace bien',
         'improvements' => 'Qué mejorar',
-        'source' => ['rules' => 'Comprobaciones sencillas sobre tu texto', 'ai' => 'Comentarios de IA sobre tu texto: no añade datos ni reescribe tu respuesta'],
+        'source' => ['rules' => 'Comprobaciones sencillas sobre tu texto', 'ai' => 'Corrección de IA: la respuesta modelo solo usa tu experiencia'],
         'ai_unavailable' => 'La IA no está disponible (:reason). Te dejamos las comprobaciones sencillas.',
         'checks' => [
             'too_short' => 'Es muy corta: desarróllala con situación, acción y resultado.',
@@ -89,6 +95,9 @@ return [
         ],
     ],
     'mock' => [
+        'use_ai' => 'Corregir con IA',
+        'history' => 'Simulacros anteriores',
+        'session' => ':date · :score de 100 · :answered de :total respondidas',
         'title' => 'Simulacro de entrevista',
         'description' => 'Las preguntas de :title en :company, una a una y con tiempo. Es solo para ti: nada se envía a nadie.',
         'intro' => 'Responderás :count preguntas, con unos :minutes minutos orientativos cada una. Puedes dejar una en blanco. Al final verás dónde están más flojas tus respuestas.',

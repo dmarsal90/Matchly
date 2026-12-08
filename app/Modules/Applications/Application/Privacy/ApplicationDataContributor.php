@@ -10,6 +10,7 @@ use App\Modules\Applications\Infrastructure\Models\ApplicationPackage;
 use App\Modules\Applications\Infrastructure\Models\CompanyNote;
 use App\Modules\Applications\Infrastructure\Models\InterviewAnswer;
 use App\Modules\Applications\Infrastructure\Models\InterviewPrep;
+use App\Modules\Applications\Infrastructure\Models\InterviewSession;
 use App\Modules\Applications\Infrastructure\Models\SharedReport;
 use App\Modules\Identity\Domain\Contracts\PersonalDataContributor;
 use App\Modules\Identity\Domain\Data\PersonalData;
@@ -48,6 +49,13 @@ final class ApplicationDataContributor implements PersonalDataContributor
                     'answer' => $answer->answer,
                     'feedback' => $answer->feedback,
                     'updated_at' => $answer->updated_at->toIso8601String(),
+                ])->values()->all(),
+            'interview_sessions' => InterviewSession::query()->with('application.job:id,title,company')->whereHas('application', fn ($application) => $application->where('user_id', $userId))->orderBy('id')->get()
+                ->map(fn (InterviewSession $session): array => [
+                    'job' => "{$session->application->job->title} · {$session->application->job->company}",
+                    'score' => $session->score,
+                    'answers' => $session->content,
+                    'created_at' => $session->created_at->toIso8601String(),
                 ])->values()->all(),
             'shared_reports' => SharedReport::query()->where('user_id', $userId)->orderBy('id')->get()
                 ->map(fn (SharedReport $share): array => ['created_at' => $share->created_at->toIso8601String(), 'expires_at' => $share->expires_at->toIso8601String(), 'views' => $share->views])->all(),

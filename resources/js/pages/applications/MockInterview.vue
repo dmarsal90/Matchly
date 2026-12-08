@@ -3,9 +3,10 @@ import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
+import AnswerGrade from '@/features/applications/components/AnswerGrade.vue';
 import type {
+    MockSession,
     PracticeAnswer,
-    PracticeNote,
 } from '@/features/applications/types';
 import { index as applicationsIndex } from '@/routes/applications';
 import {
@@ -15,7 +16,7 @@ import {
 } from '@/routes/applications/interview-prep';
 import { review as reviewRoute } from '@/routes/applications/interview-prep/mock';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { trans } from 'laravel-vue-i18n';
+import { getActiveLanguage, trans } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, reactive, ref } from 'vue';
 
 const props = defineProps<{
@@ -24,6 +25,8 @@ const props = defineProps<{
     questions: { key: string; category: string; question: string }[];
     answers: Record<string, PracticeAnswer>;
     secondsPerAnswer: number;
+    ai: { ai_available: boolean; ai_consented: boolean };
+    sessions: MockSession[];
 }>();
 
 defineOptions({
@@ -35,6 +38,14 @@ defineOptions({
 const phase = ref<'intro' | 'running' | 'summary'>('intro');
 const index = ref(0);
 const saving = ref(false);
+const useAi = ref(false);
+const consent = ref(false);
+const needsConsent = computed(() => useAi.value && !props.ai.ai_consented);
+const day = (iso: string): string =>
+    new Date(iso).toLocaleString(getActiveLanguage(), {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    });
 const drafts = reactive<Record<string, string>>(
     Object.fromEntries(
         props.questions.map((q) => [q.key, props.answers[q.key]?.answer ?? '']),
@@ -97,40 +108,33 @@ function next(): void {
 function finish(): void {
     saveCurrent(() => {
         stopTimer();
+        saving.value = true;
         router.post(
             reviewRoute.url(props.application.id),
-            {},
+            { use_ai: useAi.value, ai_consent: consent.value },
             {
                 preserveScroll: true,
                 preserveState: true,
-                only: ['answers'],
+                only: ['answers', 'sessions', 'ai'],
+                onFinish: () => (saving.value = false),
                 onSuccess: () => (phase.value = 'summary'),
             },
         );
     });
 }
 
-function note(item: PracticeNote): string {
-    return item.text ?? trans(`interview_prep.practice.checks.${item.key}`);
-}
-
 const results = computed(() =>
     props.questions
-        .map((q) => {
-            const saved = props.answers[q.key];
-
-            return {
-                ...q,
-                answered: !!saved,
-                improvements: saved?.feedback?.improvements ?? [],
-                strengths: saved?.feedback?.strengths ?? [],
-            };
-        })
-        // Weakest first: unanswered, then the most things to improve.
+        .map((q) => ({
+            ...q,
+            feedback: props.answers[q.key]?.feedback ?? null,
+            answered: !!props.answers[q.key],
+        }))
+        // Weakest first: unanswered, then the lowest scores.
         .sort(
             (a, b) =>
                 Number(a.answered) - Number(b.answered) ||
-                b.improvements.length - a.improvements.length,
+                (a.feedback?.score ?? 0) - (b.feedback?.score ?? 0),
         ),
 );
 const answeredCount = computed(
@@ -161,8 +165,26 @@ const answeredCount = computed(
                     })
                 }}
             </p>
+            <div v-if="ai.ai_available" class="grid gap-1.5 text-sm">
+                <label class="flex items-center gap-2">
+                    <input
+                        v-model="useAi"
+                        type="checkbox"
+                        class="size-4 accent-primary"
+                    />
+                    {{ trans('interview_prep.mock.use_ai') }}
+                </label>
+                <label v-if="needsConsent" class="flex items-start gap-2">
+                    <input
+                        v-model="consent"
+                        type="checkbox"
+                        class="mt-0.5 size-4 accent-primary"
+                    />
+                    {{ trans('interview_prep.practice.ai_consent') }}
+                </label>
+            </div>
             <div class="flex flex-wrap gap-2">
-                <Button @click="begin">{{
+                <Button :disabled="needsConsent && !consent" @click="begin">{{
                     trans('interview_prep.mock.start')
                 }}</Button>
                 <Button variant="outline" as-child>
@@ -170,6 +192,45 @@ const answeredCount = computed(
                         trans('interview_prep.mock.back')
                     }}</Link>
                 </Button>
+            </div>
+
+            <div v-if="sessions.length" class="space-y-2 pt-4">
+                <h2 class="font-medium">
+                    {{ trans('interview_prep.mock.history') }}
+                </h2>
+                <details
+                    v-for="session in sessions"
+                    :key="session.id"
+                    class="rounded-xl border p-4 text-sm"
+                >
+                    <summary class="cursor-pointer">
+                        {{
+                            trans('interview_prep.mock.session', {
+                                date: day(session.created_at),
+                                score: String(session.score),
+                                answered: String(session.answered),
+                                total: String(session.total),
+                            })
+                        }}
+                    </summary>
+                    <div
+                        v-for="(item, i) in session.items"
+                        :key="i"
+                        class="mt-3 space-y-1 border-t pt-3"
+                    >
+                        <h3 class="font-medium">{{ item.question }}</h3>
+                        <p class="whitespace-pre-line text-muted-foreground">
+                            {{
+                                item.answer ??
+                                trans('interview_prep.mock.skipped')
+                            }}
+                        </p>
+                        <AnswerGrade
+                            v-if="item.feedback"
+                            :feedback="item.feedback"
+                        />
+                    </div>
+                </details>
             </div>
         </section>
 
@@ -254,20 +315,7 @@ const answeredCount = computed(
                     }}</Badge>
                     <h3 class="font-medium">{{ item.question }}</h3>
                 </div>
-                <ul
-                    v-if="item.improvements.length"
-                    class="list-disc space-y-0.5 pl-5 text-sm"
-                >
-                    <li v-for="(entry, i) in item.improvements" :key="i">
-                        {{ note(entry) }}
-                    </li>
-                </ul>
-                <p
-                    v-else-if="item.answered"
-                    class="text-sm text-muted-foreground"
-                >
-                    {{ trans('interview_prep.mock.nothing_to_improve') }}
-                </p>
+                <AnswerGrade v-if="item.feedback" :feedback="item.feedback" />
             </article>
             <div class="flex flex-wrap gap-2">
                 <Button as-child>

@@ -25,13 +25,13 @@ final readonly class SaveInterviewAnswer
     /**
      * The question of the pack that a key points to, or null when the pack has no such question.
      *
-     * @return array{category: string, question: string, skill: string|null}|null
+     * @return array{category: string, question: string, skill: string|null, star: array<string, string|null>|null}|null
      */
     public static function questionFor(Application $application, string $key): ?array
     {
         foreach ($application->interviewPrep?->content['questions'] ?? [] as $question) {
             if (self::keyOf($question['question']) === $key) {
-                return ['category' => $question['category'], 'question' => $question['question'], 'skill' => $question['skill']];
+                return ['category' => $question['category'], 'question' => $question['question'], 'skill' => $question['skill'], 'star' => $question['star'] ?? null];
             }
         }
 

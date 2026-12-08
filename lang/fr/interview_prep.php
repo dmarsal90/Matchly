@@ -49,6 +49,10 @@ return [
             'conflict' => 'Parlez-moi d\'un désaccord avec un collègue et de la façon dont vous l\'avez géré.',
             'failure' => 'Parlez-moi de quelque chose qui a mal tourné dans un projet et de ce que vous en avez appris.',
             'deadline' => 'Parlez-moi d\'une fois où vous avez dû livrer dans un délai très serré.',
+            'learning' => 'Parlez-moi d’une fois où vous avez dû apprendre très vite quelque chose de nouveau.',
+            'feedback' => 'Parlez-moi d’une critique que vous avez reçue et de ce que vous en avez fait.',
+            'priorities' => 'Comment avez-vous choisi quoi faire en premier quand tout était urgent ?',
+            'proud' => 'Parlez-moi du travail dont vous êtes le plus fier, et pourquoi.',
         ],
         'motivation' => [
             'company' => 'Pourquoi voulez-vous travailler chez :company ?',
@@ -66,6 +70,8 @@ return [
         ],
     ],
     'practice' => [
+        'score' => ':score sur 100',
+        'model_answer' => 'Réponse modèle',
         'title' => 'S\'entraîner sur cette réponse',
         'saved' => 'enregistrée',
         'label' => 'Votre réponse',
@@ -73,10 +79,10 @@ return [
         'save' => 'Enregistrer la réponse',
         'feedback' => 'Commenter ma réponse',
         'use_ai' => 'Demander des commentaires à l\'IA',
-        'ai_consent' => 'J\'accepte d\'envoyer cette réponse à un fournisseur d\'IA pour qu\'il la commente.',
+        'ai_consent' => 'J’accepte d’envoyer mes réponses et l’expérience de mon CV à un fournisseur d’IA pour les évaluer.',
         'strengths' => 'Ce qu\'elle fait déjà bien',
         'improvements' => 'Ce qu\'il faut améliorer',
-        'source' => ['rules' => 'Vérifications simples de votre texte', 'ai' => 'Commentaires de l\'IA sur votre texte : elle n\'ajoute aucun fait et ne réécrit pas votre réponse'],
+        'source' => ['rules' => 'Vérifications simples de votre texte', 'ai' => 'Évaluation par IA : la réponse modèle n’utilise que votre expérience'],
         'ai_unavailable' => 'L\'IA n\'est pas disponible (:reason). Voici à la place les vérifications simples.',
         'checks' => [
             'too_short' => 'Elle est très courte : développez-la avec la situation, l\'action et le résultat.',
@@ -89,6 +95,9 @@ return [
         ],
     ],
     'mock' => [
+        'use_ai' => 'Évaluer avec l’IA',
+        'history' => 'Simulations précédentes',
+        'session' => ':date · :score sur 100 · :answered réponses sur :total',
         'title' => 'Entretien simulé',
         'description' => 'Les questions pour :title chez :company, une par une et contre la montre. C\'est uniquement pour vous : rien n\'est envoyé à personne.',
         'intro' => 'Vous répondrez à :count questions, avec environ :minutes minutes chacune à titre indicatif. Vous pouvez en laisser une vide. À la fin, vous verrez où vos réponses sont les plus faibles.',

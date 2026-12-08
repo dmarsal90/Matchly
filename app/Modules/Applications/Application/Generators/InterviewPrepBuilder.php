@@ -34,6 +34,12 @@ final readonly class InterviewPrepBuilder
 {
     private const int MAX_SKILLS = 6;
 
+    public const int MOCK_QUESTIONS = 7;
+
+    private const int MOCK_TECHNICAL = 4;
+
+    private const array BEHAVIORAL_TOPICS = ['conflict', 'failure', 'deadline', 'learning', 'feedback', 'priorities', 'proud'];
+
     public function __construct(private AiGateway $ai, private SkillCatalog $catalog, private ApprovedCompanyFacts $companyFacts) {}
 
     /**
@@ -61,6 +67,9 @@ final readonly class InterviewPrepBuilder
         }
 
         $verified = $this->verified($response->data, $resume, $own, $gapSkills, $rules);
+        if ($verified['questions'] !== []) {
+            $verified['questions'] = $this->completed($verified['questions'], $rules['questions']);
+        }
         if ($verified['removed'] > 0) {
             $warnings[] = ['key' => 'star_removed', 'params' => ['count' => (string) $verified['removed']]];
         }
@@ -73,6 +82,37 @@ final readonly class InterviewPrepBuilder
             'aiError' => null,
             'warnings' => $warnings,
         ];
+    }
+
+    /**
+     * The questions of a mock interview: technical ones first (at most four),
+     * then behavioral ones, and anything else only to reach seven.
+     *
+     * @param  list<Question>  $questions
+     * @return list<Question>
+     */
+    public static function mockQuestions(array $questions): array
+    {
+        $of = fn (string $category): array => array_values(array_filter($questions, fn (array $question): bool => $question['category'] === $category));
+        $technical = $of('technical');
+        $ordered = [...array_slice($technical, 0, self::MOCK_TECHNICAL), ...$of('behavioral'), ...array_slice($technical, self::MOCK_TECHNICAL), ...$of('motivation')];
+
+        return array_slice($ordered, 0, self::MOCK_QUESTIONS);
+    }
+
+    /**
+     * Adds template questions when the AI sent fewer than a mock interview needs.
+     *
+     * @param  list<Question>  $questions
+     * @param  list<Question>  $templates
+     * @return list<Question>
+     */
+    private function completed(array $questions, array $templates): array
+    {
+        $missing = self::MOCK_QUESTIONS - count(array_filter($questions, fn (array $question): bool => $question['category'] !== 'motivation'));
+        $extra = array_filter($templates, fn (array $question): bool => $question['category'] === 'behavioral');
+
+        return [...$questions, ...array_slice(array_values($extra), 0, max(0, $missing))];
     }
 
     /**
@@ -121,7 +161,9 @@ final readonly class InterviewPrepBuilder
                 $questions[] = ['category' => 'technical', 'question' => $t('technical', ['skill' => $skill['name']]), 'skill' => $skill['name'], 'star' => $this->outline($resume, $skill['slug'], $t)];
             }
         }
-        foreach (['conflict', 'failure', 'deadline'] as $topic) {
+        // At least three behavioral ones, and enough of them to fill a mock interview.
+        $behavioral = max(3, self::MOCK_QUESTIONS - count($questions));
+        foreach (array_slice(self::BEHAVIORAL_TOPICS, 0, $behavioral) as $topic) {
             $questions[] = ['category' => 'behavioral', 'question' => $t("behavioral.{$topic}"), 'skill' => null, 'star' => null];
         }
         $questions[] = ['category' => 'motivation', 'question' => $t('motivation.company', ['company' => $job->company]), 'skill' => null, 'star' => null];
