@@ -2,6 +2,8 @@
 
 Gracias por querer mejorar Matchly. Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md).
 
+Las propuestas son bienvenidas mediante issues. Antes de copiar, modificar o ejecutar el código para contribuir, obtén autorización del titular correspondiente, salvo que ya dispongas de derechos aplicables. Los pasos siguientes se destinan a colaboradores autorizados.
+
 ## Puesta en marcha
 
 ```sh
