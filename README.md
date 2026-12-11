@@ -17,7 +17,7 @@
   <img src="https://img.shields.io/badge/Tailwind-4-0F3D2E?logo=tailwindcss&logoColor=white" alt="Tailwind 4">
   <img src="https://img.shields.io/badge/tests-773%20%2B%20E2E-0F3D2E" alt="Tests">
   <img src="https://img.shields.io/badge/idiomas-ES%20%C2%B7%20EN%20%C2%B7%20PT-F4A62A" alt="Idiomas">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-MIT-lightgrey" alt="MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licencia-Source%20Available-lightgrey" alt="Source-available"></a>
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@
   <img src="docs/screenshots/jobs-light.png" alt="Listado de ofertas con filtros y afinidad" width="860">
 </p>
 
-> **Matchly es una herramienta de búsqueda de empleo** (*job search*): agregador de ofertas de trabajo remoto, buscador de empleo con puntuación de compatibilidad con tu CV, seguimiento de candidaturas, cartas de presentación con IA y preparación de entrevistas. Código abierto, self-hosted. · *Open-source remote job search tool: job aggregator, CV match score, application tracker, AI cover letters and interview prep.*
+> **Matchly es una herramienta de búsqueda de empleo** (*job search*): agregador de ofertas de trabajo remoto, buscador de empleo con puntuación de compatibilidad con tu CV, seguimiento de candidaturas, cartas de presentación con IA y preparación de entrevistas. Código visible, autoalojamiento sujeto a autorización. · *Source-available remote job search tool: job aggregator, CV match score, application tracker, AI cover letters and interview prep.*
 
 ## Por qué Matchly
 
@@ -271,6 +271,10 @@ La misma imagen sirve para todos los procesos y entornos. [docs/deployment.md](d
 | Demo mínima (un servicio, cola `sync`, cron externo) | pasos en la guía |
 
 La guía también cubre cómo escalar los workers por separado, el rollback y la restauración de backups. `GET /up` es el endpoint de salud que usan los healthchecks y los balanceadores.
+
+## Licencia
+
+Código visible para consulta bajo [licencia propietaria](LICENSE). La reutilización y modificación requieren autorización, salvo derechos previamente concedidos, licencias de terceros y excepciones legales o de GitHub aplicables.
 
 ## Contribuir
 
