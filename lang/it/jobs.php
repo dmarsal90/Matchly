@@ -8,6 +8,14 @@ return [
     'search_placeholder' => 'Titolo, azienda o tecnologia…',
     'search_label' => 'Cerca offerte',
     'results' => '{0} Nessuna offerta|{1} :count offerta|[2,*] :count offerte',
+    'recent' => [
+        'title' => 'Ricerche recenti',
+        'remove' => 'Rimuovi «:query»',
+        'clear' => 'Cancella tutte',
+    ],
+    'guest_save' => 'Crea un account e salva la ricerca',
+    'pending_search' => 'Verifica la tua e-mail per salvare la ricerca.',
+    'pending_search_action' => 'Vedi le istruzioni',
     'showing' => 'Visualizzazione da :from a :to di :total',
     'filters' => [
         'country' => 'Paese',

@@ -8,6 +8,14 @@ return [
     'search_placeholder' => 'Titel, Unternehmen oder Technologie …',
     'search_label' => 'Stellen suchen',
     'results' => '{0} Keine Stellen|{1} :count Stelle|[2,*] :count Stellen',
+    'recent' => [
+        'title' => 'Letzte Suchen',
+        'remove' => '„:query“ entfernen',
+        'clear' => 'Alle löschen',
+    ],
+    'guest_save' => 'Konto erstellen und Suche speichern',
+    'pending_search' => 'Bestätigen Sie Ihre E-Mail-Adresse, um Ihre Suche zu speichern.',
+    'pending_search_action' => 'Anleitung anzeigen',
     'showing' => ':from–:to von :total werden angezeigt',
     'filters' => [
         'country' => 'Land',

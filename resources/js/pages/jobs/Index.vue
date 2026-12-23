@@ -21,6 +21,13 @@ import {
     toQuery,
     useJobFilters,
 } from '@/features/jobs/composables/useJobFilters';
+import {
+    addRecent,
+    forgetPending,
+    readPending,
+    RECENT_KEY,
+    rememberPending,
+} from '@/features/jobs/lib/guestSearches';
 import type {
     Job,
     JobFilters,
@@ -30,17 +37,21 @@ import type {
     MultiFilterKey,
 } from '@/features/jobs/types';
 import { show as questionnaire } from '@/routes/onboarding';
+import { register } from '@/routes';
 import { index as jobsIndex } from '@/routes/jobs';
-import { Head, Link } from '@inertiajs/vue3';
+import { notice as verificationNotice } from '@/routes/verification';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     BellPlus,
     SearchX,
     SlidersHorizontal,
     Search,
     Sparkles,
+    X,
 } from '@lucide/vue';
+import { useStorage } from '@vueuse/core';
 import { trans, transChoice } from 'laravel-vue-i18n';
-import { computed, ref, toRef } from 'vue';
+import { computed, onMounted, ref, toRef, watch } from 'vue';
 
 const props = defineProps<{
     jobs: JobPage;
@@ -130,6 +141,50 @@ const currentSearch = computed(() => {
     return query;
 });
 
+const page = usePage();
+const verified = computed(() => !!page.props.auth.user?.email_verified_at);
+
+// Read after mounting: the server render has no access to browser storage.
+const recent = useStorage<string[]>(RECENT_KEY, [], undefined, {
+    initOnMounted: true,
+});
+
+function remember(query: string): void {
+    if (!props.viewer) recent.value = addRecent(recent.value, query);
+}
+
+function searchAgain(query: string): void {
+    remember(query);
+    setSearch(query);
+}
+
+function saveAsGuest(): void {
+    rememberPending(currentSearch.value);
+    router.visit(register());
+}
+
+/** A search chosen before signing up: offered once the address is verified. */
+const pendingSearch = ref<Record<string, string> | null>(null);
+const awaitingVerification = ref(false);
+
+onMounted(() => {
+    remember(props.filters.q ?? '');
+
+    const pending = props.viewer ? readPending() : null;
+    if (!pending) return;
+    if (!verified.value) {
+        awaitingVerification.value = true;
+        return;
+    }
+    forgetPending();
+    pendingSearch.value = pending;
+    savingSearch.value = true;
+});
+
+watch(savingSearch, (open) => {
+    if (!open) pendingSearch.value = null;
+});
+
 function onToggle(key: MultiFilterKey, value: string): void {
     toggle(key, value);
 }
@@ -201,8 +256,64 @@ function onSet(key: keyof JobFilters, value: string | number | null): void {
                     autocomplete="off"
                     enterkeyhint="search"
                     @update:model-value="setSearch(String($event ?? ''))"
+                    @change="
+                        remember(($event.target as HTMLInputElement).value)
+                    "
                 />
             </form>
+
+            <div
+                v-if="!viewer && recent.length"
+                class="flex flex-wrap items-center gap-2 text-sm"
+            >
+                <h2 class="text-muted-foreground">
+                    {{ trans('jobs.recent.title') }}
+                </h2>
+                <ul class="contents">
+                    <li
+                        v-for="query in recent"
+                        :key="query"
+                        class="flex items-center rounded-full border"
+                    >
+                        <button
+                            type="button"
+                            class="max-w-48 truncate rounded-l-full py-1.5 pr-1 pl-3 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            @click="searchAgain(query)"
+                        >
+                            {{ query }}
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded-r-full py-2 pr-2.5 pl-1.5 text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                            :aria-label="trans('jobs.recent.remove', { query })"
+                            @click="
+                                recent = recent.filter((item) => item !== query)
+                            "
+                        >
+                            <X class="size-3.5" aria-hidden="true" />
+                        </button>
+                    </li>
+                </ul>
+                <Button
+                    variant="link"
+                    size="sm"
+                    class="h-auto p-0 text-muted-foreground"
+                    @click="recent = []"
+                    >{{ trans('jobs.recent.clear') }}</Button
+                >
+            </div>
+
+            <p
+                v-if="awaitingVerification"
+                class="rounded-lg border bg-muted/40 px-3 py-2 text-sm"
+            >
+                {{ trans('jobs.pending_search') }}
+                <Link
+                    :href="verificationNotice()"
+                    class="font-medium underline"
+                    >{{ trans('jobs.pending_search_action') }}</Link
+                >
+            </p>
 
             <div
                 v-if="viewer"
@@ -267,10 +378,19 @@ function onSet(key: keyof JobFilters, value: string | number | null): void {
                         <BellPlus class="size-4" aria-hidden="true" />
                         {{ trans('alerts.save_search') }}
                     </Button>
+                    <Button
+                        v-if="!viewer"
+                        variant="outline"
+                        size="sm"
+                        @click="saveAsGuest"
+                    >
+                        <BellPlus class="size-4" aria-hidden="true" />
+                        {{ trans('jobs.guest_save') }}
+                    </Button>
                     <SaveSearchDialog
                         v-if="viewer"
                         v-model:open="savingSearch"
-                        :filters="currentSearch"
+                        :filters="pendingSearch ?? currentSearch"
                         :email-consented="viewer.email_alerts"
                     />
 

@@ -17,6 +17,10 @@ return [
                 'title' => 'Was wir verarbeiten',
                 'body' => 'Kontodaten (Name, E-Mail), das von dir eingegebene Karriereprofil, hochgeladene Lebensläufe, Daten, die du mit deiner Einwilligung von GitHub oder LinkedIn importierst, und minimale technische Daten für die Sicherheit. Wir fragen nie nach Alter, Geschlecht, Nationalität oder einem Foto.',
             ],
+            'browser' => [
+                'title' => 'In Ihrem Browser',
+                'body' => 'Wenn Sie ohne Konto suchen, bleiben Ihre letzten Suchen und die Suche, die Sie bei der Registrierung speichern möchten, nur in diesem Browser. Sie können sie in der Stellenliste löschen.',
+            ],
             'purposes' => [
                 'title' => 'Wozu',
                 'body' => 'Um dir Stellen zu zeigen, deine Passung zu bewerten, Bewerbungen vorzubereiten und Benachrichtigungen zu senden. Jede optionale Verarbeitung beruht auf deiner Einwilligung, die du unter Einstellungen › Datenschutz widerrufen kannst.',

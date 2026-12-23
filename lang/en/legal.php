@@ -17,6 +17,10 @@ return [
                 'title' => 'What we process',
                 'body' => 'Account data (name, e-mail), the career profile you enter, CVs you upload, data you import from GitHub or LinkedIn with your consent, and minimal technical data for security. We never ask for age, gender, nationality or a photo.',
             ],
+            'browser' => [
+                'title' => 'In your browser',
+                'body' => 'If you search without an account, your recent searches and the one you want to save when signing up stay in this browser only. You can delete them from the job listing.',
+            ],
             'purposes' => [
                 'title' => 'Why',
                 'body' => 'To show you jobs, score your fit, prepare applications and send alerts. Each optional processing relies on your consent, which you can withdraw in Settings › Privacy.',

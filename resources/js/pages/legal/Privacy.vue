@@ -10,6 +10,7 @@ defineProps<{ retention: { days: string; months: string } }>();
         :sections="[
             'controller',
             'data',
+            'browser',
             'purposes',
             'security',
             'retention',

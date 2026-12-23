@@ -8,6 +8,14 @@ return [
     'search_placeholder' => 'Title, company or technology…',
     'search_label' => 'Search jobs',
     'results' => '{0} No jobs|{1} :count job|[2,*] :count jobs',
+    'recent' => [
+        'title' => 'Recent searches',
+        'remove' => 'Remove “:query”',
+        'clear' => 'Clear all',
+    ],
+    'guest_save' => 'Create account and save search',
+    'pending_search' => 'Verify your e-mail to save your search.',
+    'pending_search_action' => 'Show instructions',
     'showing' => 'Showing :from–:to of :total',
     'filters' => [
         'country' => 'Country',
