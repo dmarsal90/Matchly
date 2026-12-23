@@ -20,6 +20,9 @@ return [
     'search_label' => 'Role or technology',
     'search_jobs' => 'Search jobs',
     'open_jobs' => ':count open jobs right now',
+    'open_jobs_label' => 'open jobs right now',
+    'open_jobs_adding' => '+:count from :source',
+    'open_jobs_sources' => '{1} from :count source|[2,*] added up from :count sources',
     'browse_jobs' => 'Browse jobs',
     'how_it_works' => 'How it works',
     'points' => [

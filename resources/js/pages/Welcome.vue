@@ -7,6 +7,7 @@ import PublicFooter from '@/components/PublicFooter.vue';
 import PublicHeader from '@/components/PublicHeader.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import JobCounter from '@/features/landing/components/JobCounter.vue';
 import { register } from '@/routes';
 import { index as jobs } from '@/routes/jobs';
 import { Head, Link, router, usePage } from '@inertiajs/vue3';
@@ -14,7 +15,7 @@ import { Search } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 
-defineProps<{ openJobs: number }>();
+defineProps<{ jobSources: { name: string; count: number }[] }>();
 
 const page = usePage();
 // Imported so Vite serves them in development too; CSS picks one per theme and width.
@@ -98,7 +99,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 
                     <form
                         role="search"
-                        class="mt-7 flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-lg sm:flex-row sm:rounded-full"
+                        class="mt-7 flex flex-col gap-2 sm:flex-row"
                         @submit.prevent="search"
                     >
                         <label for="hero-search" class="sr-only">
@@ -111,7 +112,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                             name="q"
                             maxlength="100"
                             :placeholder="trans('app.search_label')"
-                            class="h-11 flex-1 rounded-full border-0 px-4 shadow-none"
+                            class="h-11 rounded-full bg-card px-4 sm:flex-1 dark:bg-card"
                         />
                         <Button
                             type="submit"
@@ -123,15 +124,10 @@ onBeforeUnmount(() => clearTimeout(timer));
                         </Button>
                     </form>
 
-                    <p v-if="openJobs > 0" class="mt-6 border-t pt-4 text-sm">
-                        {{
-                            trans('app.open_jobs', {
-                                count: openJobs.toLocaleString(
-                                    page.props.locale,
-                                ),
-                            })
-                        }}
-                    </p>
+                    <JobCounter
+                        :sources="jobSources"
+                        class="mt-6 border-t pt-4"
+                    />
 
                     <Button
                         v-if="!page.props.auth.user"

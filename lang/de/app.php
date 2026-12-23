@@ -20,6 +20,9 @@ return [
     'search_label' => 'Stelle oder Technologie',
     'search_jobs' => 'Stellen suchen',
     'open_jobs' => ':count offene Stellen gerade jetzt',
+    'open_jobs_label' => 'offene Stellen im Moment',
+    'open_jobs_adding' => '+:count von :source',
+    'open_jobs_sources' => '{1} aus :count Quelle|[2,*] zusammengezählt aus :count Quellen',
     'browse_jobs' => 'Stellen durchsuchen',
     'how_it_works' => 'So funktioniert es',
     'points' => [
