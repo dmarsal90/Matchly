@@ -19,7 +19,6 @@ return [
     'footer_rights' => '© :year :app',
     'search_label' => 'Ruolo o tecnologia',
     'search_jobs' => 'Cerca offerte',
-    'search_try' => 'Prova con:',
     'open_jobs' => ':count offerte aperte ora',
     'browse_jobs' => 'Sfoglia le offerte',
     'how_it_works' => 'Come funziona',

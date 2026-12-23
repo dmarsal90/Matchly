@@ -19,7 +19,6 @@ return [
     'footer_rights' => '© :year :app',
     'search_label' => 'Role or technology',
     'search_jobs' => 'Search jobs',
-    'search_try' => 'Try:',
     'open_jobs' => ':count open jobs right now',
     'browse_jobs' => 'Browse jobs',
     'how_it_works' => 'How it works',

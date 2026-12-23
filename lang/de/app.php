@@ -19,7 +19,6 @@ return [
     'footer_rights' => '© :year :app',
     'search_label' => 'Stelle oder Technologie',
     'search_jobs' => 'Stellen suchen',
-    'search_try' => 'Zum Beispiel:',
     'open_jobs' => ':count offene Stellen gerade jetzt',
     'browse_jobs' => 'Stellen durchsuchen',
     'how_it_works' => 'So funktioniert es',
