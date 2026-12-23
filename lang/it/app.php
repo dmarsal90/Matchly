@@ -20,6 +20,9 @@ return [
     'search_label' => 'Ruolo o tecnologia',
     'search_jobs' => 'Cerca offerte',
     'open_jobs' => ':count offerte aperte ora',
+    'open_jobs_label' => 'offerte aperte adesso',
+    'open_jobs_adding' => '+:count da :source',
+    'open_jobs_sources' => '{1} da :count fonte|[2,*] sommate da :count fonti',
     'browse_jobs' => 'Sfoglia le offerte',
     'how_it_works' => 'Come funziona',
     'points' => [

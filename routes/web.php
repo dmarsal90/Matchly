@@ -42,7 +42,15 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Inertia\Inertia;
 
 Route::get('/', fn () => Inertia::render('Welcome', [
-    'openJobs' => Cache::remember('jobs:open-count', 600, fn (): int => JobListing::query()->visible()->count()),
+    'jobSources' => Cache::remember('jobs:open-by-source', 600, fn (): array => JobListing::query()
+        ->visible()
+        ->with('source')
+        ->selectRaw('source_id, count(*) as total')
+        ->groupBy('source_id')
+        ->orderByDesc('total')
+        ->get()
+        ->map(fn (JobListing $row): array => ['name' => $row->source->name, 'count' => (int) $row->getAttribute('total')])
+        ->all()),
 ]))->name('home');
 
 // sendBeacon cannot carry a CSRF header; the endpoint is anonymous, write-only telemetry.
