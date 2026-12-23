@@ -17,6 +17,10 @@ return [
                 'title' => 'Qué datos tratamos',
                 'body' => 'Datos de cuenta (nombre, correo), perfil profesional que tú introduces, CV que subas, datos que importes de GitHub o LinkedIn con tu consentimiento, y datos técnicos mínimos para la seguridad. No pedimos edad, género, nacionalidad ni foto.',
             ],
+            'browser' => [
+                'title' => 'En tu navegador',
+                'body' => 'Si buscas sin cuenta, tus búsquedas recientes y la que quieras guardar al registrarte se quedan solo en este navegador. Puedes borrarlas desde el listado de ofertas.',
+            ],
             'purposes' => [
                 'title' => 'Para qué',
                 'body' => 'Mostrarte ofertas, calcular tu compatibilidad, preparar solicitudes y enviarte alertas. Cada tratamiento opcional se basa en tu consentimiento, que puedes retirar en Ajustes › Privacidad.',
