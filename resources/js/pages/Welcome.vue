@@ -98,7 +98,7 @@ onBeforeUnmount(() => clearTimeout(timer));
 
                     <form
                         role="search"
-                        class="mt-7 flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-lg sm:flex-row sm:rounded-full"
+                        class="mt-7 flex flex-col gap-2 sm:flex-row"
                         @submit.prevent="search"
                     >
                         <label for="hero-search" class="sr-only">
@@ -111,7 +111,7 @@ onBeforeUnmount(() => clearTimeout(timer));
                             name="q"
                             maxlength="100"
                             :placeholder="trans('app.search_label')"
-                            class="h-11 flex-1 rounded-full border-0 px-4 shadow-none"
+                            class="h-11 rounded-full bg-card px-4 sm:flex-1 dark:bg-card"
                         />
                         <Button
                             type="submit"
