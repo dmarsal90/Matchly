@@ -18,6 +18,7 @@ use App\Modules\Applications\Http\Controllers\SpontaneousController;
 use App\Modules\Identity\Http\Controllers\OAuthController;
 use App\Modules\Jobs\Http\Controllers\JobController;
 use App\Modules\Jobs\Http\Controllers\SitemapController;
+use App\Modules\Jobs\Infrastructure\Models\JobListing;
 use App\Modules\Matching\Http\Controllers\MarketController;
 use App\Modules\Notifications\Http\Controllers\NotificationController;
 use App\Modules\Profiles\Domain\Enums\QuestionnaireStep;
@@ -35,10 +36,22 @@ use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
+use Inertia\Inertia;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', fn () => Inertia::render('Welcome', [
+    'jobSources' => Cache::remember('jobs:open-by-source', 600, fn (): array => JobListing::query()
+        ->visible()
+        ->with('source')
+        ->selectRaw('source_id, count(*) as total')
+        ->groupBy('source_id')
+        ->orderByDesc('total')
+        ->get()
+        ->map(fn (JobListing $row): array => ['name' => $row->source->name, 'count' => (int) $row->getAttribute('total')])
+        ->all()),
+]))->name('home');
 
 // sendBeacon cannot carry a CSRF header; the endpoint is anonymous, write-only telemetry.
 // It must not start the session: the beacon fires on the user's first click, and a concurrent session write

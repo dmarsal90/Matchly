@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 return [
     'tagline' => 'Trabalho remoto à sua medida',
-    'hero_title' => 'Encontre trabalho remoto à medida do seu perfil',
+    'hero_title' => 'Encontre trabalho remoto',
+    'hero_title_typed' => 'à sua medida',
     'hero_subtitle' => ':app reúne ofertas de fontes públicas, calcula a sua compatibilidade e ajuda a preparar cada candidatura.',
     'get_started' => 'Começar',
     'log_in' => 'Entrar',
@@ -16,6 +17,12 @@ return [
     'theme_dark' => 'Escuro',
     'theme_system' => 'Sistema',
     'footer_rights' => '© :year :app',
+    'search_label' => 'Função ou tecnologia',
+    'search_jobs' => 'Procurar ofertas',
+    'open_jobs' => ':count ofertas abertas agora',
+    'open_jobs_label' => 'ofertas abertas agora',
+    'open_jobs_adding' => '+:count de :source',
+    'open_jobs_sources' => '{1} de :count fonte|[2,*] somadas de :count fontes',
     'browse_jobs' => 'Ver ofertas',
     'how_it_works' => 'Como funciona',
     'points' => [

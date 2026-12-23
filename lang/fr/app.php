@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 return [
     'tagline' => 'Le travail à distance qui vous correspond',
-    'hero_title' => 'Trouvez le travail à distance qui correspond à votre profil',
+    'hero_title' => 'Trouvez un travail à distance',
+    'hero_title_typed' => 'qui vous ressemble',
     'hero_subtitle' => ':app rassemble des offres issues de sources publiques, évalue votre adéquation et vous aide à préparer chaque candidature.',
     'get_started' => 'Commencer',
     'log_in' => 'Se connecter',
@@ -16,6 +17,12 @@ return [
     'theme_dark' => 'Sombre',
     'theme_system' => 'Système',
     'footer_rights' => '© :year :app',
+    'search_label' => 'Poste ou technologie',
+    'search_jobs' => 'Rechercher des offres',
+    'open_jobs' => ':count offres ouvertes en ce moment',
+    'open_jobs_label' => 'offres ouvertes en ce moment',
+    'open_jobs_adding' => '+:count de :source',
+    'open_jobs_sources' => '{1} de :count source|[2,*] additionnées depuis :count sources',
     'browse_jobs' => 'Parcourir les offres',
     'how_it_works' => 'Comment ça marche',
     'points' => [
