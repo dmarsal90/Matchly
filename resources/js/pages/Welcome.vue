@@ -25,7 +25,6 @@ const photos = {
     '--hero-square-dark': `url(${darkSquare})`,
 };
 const points = ['collect', 'match', 'prepare'] as const;
-const examples = ['Laravel', 'Vue', 'React', 'DevOps'];
 const query = ref('');
 
 function search(): void {
@@ -123,20 +122,6 @@ onBeforeUnmount(() => clearTimeout(timer));
                             {{ trans('app.search_jobs') }}
                         </Button>
                     </form>
-
-                    <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
-                        <span class="text-foreground/85">
-                            {{ trans('app.search_try') }}
-                        </span>
-                        <Link
-                            v-for="example in examples"
-                            :key="example"
-                            :href="jobs({ query: { q: example } })"
-                            class="rounded-full border bg-card px-3 py-1.5 hover:bg-secondary"
-                        >
-                            {{ example }}
-                        </Link>
-                    </div>
 
                     <p v-if="openJobs > 0" class="mt-6 border-t pt-4 text-sm">
                         {{
