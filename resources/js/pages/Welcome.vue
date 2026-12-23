@@ -162,7 +162,13 @@ onBeforeUnmount(() => clearTimeout(timer));
 
                 <!-- Below xl the scene sits at the bottom and fades up into the wall, behind the copy. -->
                 <div
-                    class="-z-10 -mt-24 h-[min(100vw,34rem)] w-full bg-[image:var(--hero-square)] [mask-image:linear-gradient(to_bottom,transparent,black_40%)] bg-cover bg-[position:right_60%] xl:hidden dark:bg-[image:var(--hero-square-dark)]"
+                    class="relative -z-10 -mt-24 h-[min(100vw,34rem)] w-full bg-[image:var(--hero-square)] [mask-image:linear-gradient(to_bottom,transparent,black_40%)] bg-cover bg-[position:right_60%] xl:hidden dark:bg-[image:var(--hero-square-dark)]"
+                    aria-hidden="true"
+                ></div>
+
+                <!-- Melts both edges into the page so the header and the next section have no hard seam. -->
+                <div
+                    class="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,var(--background),color-mix(in_srgb,var(--background)_45%,transparent)_3.5rem,transparent_9rem,transparent_calc(100%_-_9rem),color-mix(in_srgb,var(--background)_45%,transparent)_calc(100%_-_3.5rem),var(--background))]"
                     aria-hidden="true"
                 ></div>
             </section>
