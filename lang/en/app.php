@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 return [
     'tagline' => 'Remote work that fits you',
-    'hero_title' => 'Find remote work that fits your profile',
+    'hero_title' => 'Find remote work',
+    'hero_title_typed' => 'that fits you',
     'hero_subtitle' => ':app gathers jobs from public sources, scores your fit and helps you prepare every application.',
     'get_started' => 'Get started',
     'log_in' => 'Log in',
@@ -16,6 +17,10 @@ return [
     'theme_dark' => 'Dark',
     'theme_system' => 'System',
     'footer_rights' => '© :year :app',
+    'search_label' => 'Role or technology',
+    'search_jobs' => 'Search jobs',
+    'search_try' => 'Try:',
+    'open_jobs' => ':count open jobs right now',
     'browse_jobs' => 'Browse jobs',
     'how_it_works' => 'How it works',
     'points' => [

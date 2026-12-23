@@ -1,14 +1,59 @@
 <script setup lang="ts">
+import light from '../../images/hero/light.webp';
+import dark from '../../images/hero/dark.webp';
+import lightSquare from '../../images/hero/light-square.webp';
+import darkSquare from '../../images/hero/dark-square.webp';
 import PublicFooter from '@/components/PublicFooter.vue';
 import PublicHeader from '@/components/PublicHeader.vue';
 import { Button } from '@/components/ui/button';
-import { dashboard, register } from '@/routes';
+import { Input } from '@/components/ui/input';
+import { register } from '@/routes';
 import { index as jobs } from '@/routes/jobs';
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
+import { Search } from '@lucide/vue';
 import { trans } from 'laravel-vue-i18n';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+
+defineProps<{ openJobs: number }>();
 
 const page = usePage();
+// Imported so Vite serves them in development too; CSS picks one per theme and width.
+const photos = {
+    '--hero': `url(${light})`,
+    '--hero-dark': `url(${dark})`,
+    '--hero-square': `url(${lightSquare})`,
+    '--hero-square-dark': `url(${darkSquare})`,
+};
 const points = ['collect', 'match', 'prepare'] as const;
+const examples = ['Laravel', 'Vue', 'React', 'DevOps'];
+const query = ref('');
+
+function search(): void {
+    const q = query.value.trim();
+    router.get(jobs.url({ query: q ? { q } : {} }));
+}
+
+// The second headline line types itself once; `null` means "show it all".
+const typedTitle = computed(() => trans('app.hero_title_typed'));
+const typed = ref<number | null>(null);
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+function type(): void {
+    if (typed.value === null) return;
+    if (typed.value >= typedTitle.value.length) {
+        typed.value = null;
+        return;
+    }
+    typed.value++;
+    timer = setTimeout(type, 68);
+}
+
+onMounted(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    typed.value = 0;
+    timer = setTimeout(type, 420);
+});
+onBeforeUnmount(() => clearTimeout(timer));
 </script>
 
 <template>
@@ -23,77 +68,107 @@ const points = ['collect', 'match', 'prepare'] as const;
     <div class="flex min-h-dvh flex-col bg-background text-foreground">
         <PublicHeader />
 
-        <main class="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6">
+        <main id="main-content" class="flex-1">
             <section
-                class="grid items-center gap-10 py-12 md:grid-cols-[1.15fr_0.85fr] md:py-20"
+                :style="photos"
+                class="relative isolate bg-[#ebd9c6] xl:flex xl:min-h-[min(56.25vw,46rem)] xl:items-center xl:bg-[image:var(--hero)] xl:bg-cover xl:bg-[position:right_30%] dark:bg-[#1d191b] dark:xl:bg-[image:var(--hero-dark)]"
             >
-                <div>
-                    <p class="text-sm font-medium text-muted-foreground">
-                        {{ trans('app.tagline') }}
-                    </p>
+                <div
+                    class="mx-auto w-full max-w-2xl px-4 py-10 sm:px-6 sm:py-14 xl:mx-0 xl:max-w-[34rem] xl:pl-[clamp(1.5rem,5vw,5.25rem)]"
+                >
                     <h1
-                        class="mt-3 max-w-3xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+                        class="text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl"
+                        :aria-label="`${trans('app.hero_title')} ${typedTitle}`"
                     >
-                        {{ trans('app.hero_title') }}
+                        <span class="block" aria-hidden="true">
+                            {{ trans('app.hero_title') }}
+                        </span>
+                        <!-- The untyped rest stays in the layout so nothing shifts. -->
+                        <span class="block" aria-hidden="true">
+                            {{ typedTitle.slice(0, typed ?? undefined)
+                            }}<span v-if="typed !== null" class="invisible">{{
+                                typedTitle.slice(typed)
+                            }}</span>
+                        </span>
                     </h1>
-                    <p
-                        class="mt-5 max-w-xl text-lg text-pretty text-muted-foreground"
-                    >
+                    <p class="mt-5 text-lg text-pretty text-foreground/85">
                         {{
                             trans('app.hero_subtitle', { app: page.props.name })
                         }}
                     </p>
-                    <div class="mt-8 flex flex-wrap items-center gap-3">
+
+                    <form
+                        role="search"
+                        class="mt-7 flex flex-col gap-2 rounded-3xl border bg-card p-2 shadow-lg sm:flex-row sm:rounded-full"
+                        @submit.prevent="search"
+                    >
+                        <label for="hero-search" class="sr-only">
+                            {{ trans('app.search_label') }}
+                        </label>
+                        <Input
+                            id="hero-search"
+                            v-model="query"
+                            type="search"
+                            name="q"
+                            maxlength="100"
+                            :placeholder="trans('app.search_label')"
+                            class="h-11 flex-1 rounded-full border-0 px-4 shadow-none"
+                        />
                         <Button
-                            as-child
+                            type="submit"
                             size="lg"
-                            class="bg-[#F47761] text-[#292D32] hover:bg-[#e96953]"
+                            class="h-11 rounded-full bg-[#F47761] text-[#292D32] hover:bg-[#e96953]"
                         >
-                            <Link
-                                :href="
-                                    page.props.auth.user
-                                        ? dashboard()
-                                        : register()
-                                "
-                            >
-                                {{ trans('app.get_started') }}
-                            </Link>
+                            <Search class="size-4" aria-hidden="true" />
+                            {{ trans('app.search_jobs') }}
                         </Button>
-                        <Button as-child size="lg" variant="outline">
-                            <Link :href="jobs()">{{
-                                trans('app.browse_jobs')
-                            }}</Link>
-                        </Button>
+                    </form>
+
+                    <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+                        <span class="text-foreground/85">
+                            {{ trans('app.search_try') }}
+                        </span>
+                        <Link
+                            v-for="example in examples"
+                            :key="example"
+                            :href="jobs({ query: { q: example } })"
+                            class="rounded-full border bg-card px-3 py-1.5 hover:bg-secondary"
+                        >
+                            {{ example }}
+                        </Link>
                     </div>
+
+                    <p v-if="openJobs > 0" class="mt-6 border-t pt-4 text-sm">
+                        {{
+                            trans('app.open_jobs', {
+                                count: openJobs.toLocaleString(
+                                    page.props.locale,
+                                ),
+                            })
+                        }}
+                    </p>
+
+                    <Button
+                        v-if="!page.props.auth.user"
+                        as-child
+                        variant="link"
+                        class="mt-2 px-0"
+                    >
+                        <Link :href="register()">
+                            {{ trans('app.get_started') }}
+                        </Link>
+                    </Button>
                 </div>
 
-                <!-- Brand layers: opportunity, fit and application. Decorative. -->
+                <!-- Below xl the scene sits at the bottom and fades up into the wall, behind the copy. -->
                 <div
-                    class="mx-auto flex aspect-square w-full max-w-[19rem] items-center justify-center rounded-[2.5rem] bg-[#292D32] p-12 shadow-[0_24px_60px_rgb(41_45_50/12%)] sm:p-14"
-                >
-                    <svg
-                        viewBox="0 0 120 120"
-                        class="size-full"
-                        fill="none"
-                        aria-hidden="true"
-                    >
-                        <path
-                            d="m60 12 47 25-47 25-47-25 47-25Z"
-                            fill="#F47761"
-                        />
-                        <path
-                            d="m13 53 47 25 47-25M13 76l47 25 47-25"
-                            stroke="#F47761"
-                            stroke-width="11"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        />
-                    </svg>
-                </div>
+                    class="-z-10 -mt-24 h-[min(100vw,34rem)] w-full bg-[image:var(--hero-square)] [mask-image:linear-gradient(to_bottom,transparent,black_40%)] bg-cover bg-[position:right_60%] xl:hidden dark:bg-[image:var(--hero-square-dark)]"
+                    aria-hidden="true"
+                ></div>
             </section>
 
             <section
-                class="grid gap-4 border-t py-8 sm:grid-cols-3 sm:gap-5 sm:py-10"
+                class="mx-auto grid w-full max-w-6xl gap-4 px-4 py-8 sm:grid-cols-3 sm:gap-5 sm:px-6 sm:py-10"
                 :aria-label="trans('app.how_it_works')"
             >
                 <div

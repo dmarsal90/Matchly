@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 return [
     'tagline' => 'Trabajo remoto que encaja contigo',
-    'hero_title' => 'Encuentra trabajo remoto que encaja con tu perfil',
+    'hero_title' => 'Encuentra trabajo remoto',
+    'hero_title_typed' => 'que encaja contigo',
     'hero_subtitle' => ':app reúne ofertas de fuentes públicas, calcula tu compatibilidad y te ayuda a preparar cada solicitud.',
     'get_started' => 'Empezar',
     'log_in' => 'Iniciar sesión',
@@ -16,6 +17,10 @@ return [
     'theme_dark' => 'Oscuro',
     'theme_system' => 'Sistema',
     'footer_rights' => '© :year :app',
+    'search_label' => 'Puesto o tecnología',
+    'search_jobs' => 'Buscar ofertas',
+    'search_try' => 'Prueba con:',
+    'open_jobs' => ':count ofertas abiertas ahora',
     'browse_jobs' => 'Ver ofertas',
     'how_it_works' => 'Cómo funciona',
     'points' => [
