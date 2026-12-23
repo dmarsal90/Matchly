@@ -71,5 +71,9 @@
         "lightningcss-linux-x64-gnu": "^1.29.1",
         "lightningcss-win32-x64-msvc": "^1.29.1"
     },
-    "name": "app"
+    "name": "app",
+    "overrides": {
+        "glob": "^14.0.6",
+        "minimatch": "^11.0.17"
+    }
 }
